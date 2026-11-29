@@ -1,3 +1,4 @@
+import ProfSyncButton from '@/features/kpi/components/ProfSyncButton';
 import { useMemo, useState, useEffect } from 'react';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 
 export default function TasksPage() {
   const { t } = useTranslation();
+  const [syncBusy, setSyncBusy] = useState(false);
   const [filters, setFilters] = useState({});
   const [pageSize, setPageSize] = useState('10');
   const [currentPage, setCurrentPage] = useState(1);
@@ -19,6 +21,8 @@ export default function TasksPage() {
   const [taskModalOpen, setTaskModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [selectedTask, setSelectedTask] = useState(null);
+
+  const syncDate = filters.from && !Number.isNaN(new Date(filters.from).getTime()) ? new Date(filters.from) : new Date();
 
   // Update filters to include pagination
   const updatedFilters = useMemo(() => ({
@@ -99,7 +103,7 @@ export default function TasksPage() {
     <div className="space-y-7">
 
 
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <TasksFilters
           filters={filters}
           onFiltersChange={handleFiltersChange}
@@ -110,7 +114,10 @@ export default function TasksPage() {
           positionKey="position_id"
         />
 
+        <div className="flex shrink-0 items-center gap-2">
+        <ProfSyncButton type="tasks" year={syncDate.getFullYear()} month={syncDate.getMonth() + 1} onBusyChange={setSyncBusy} disabled={taskModalOpen || deleteModalOpen} />
         <Button
+          disabled={syncBusy}
           onClick={handleCreateTask}
           variant="outline"
 
@@ -118,6 +125,7 @@ export default function TasksPage() {
           <Plus className="mr-2 h-4 w-4" />
           {t('tasks.addNew')}
         </Button>
+        </div>
       </div>
 
       <div className="flex items-center gap-3">
