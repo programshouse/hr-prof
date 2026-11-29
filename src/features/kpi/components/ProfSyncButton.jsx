@@ -25,9 +25,17 @@ export default function ProfSyncButton({ type, year: initialYear, month: initial
   const [mode, setMode] = useState('all');
   const [selected, setSelected] = useState([]);
   const [search, setSearch] = useState('');
+  const getEmployeeCode = (row) =>
+    String(
+      row?.employee_code ??
+      row?.code ??
+      row?.employee?.employee_code ??
+      row?.employee?.code ??
+      ''
+    ).trim();
   const employees = useQuery({
     queryKey: ['prof-sync-freelancers', year, month],
-    enabled: open && type === 'hours' && mode === 'selected',
+    enabled: open && type === 'hours',
     queryFn: async () => {
       const result = [];
       for (let page = 1; ; page++) {
@@ -39,10 +47,15 @@ export default function ProfSyncButton({ type, year: initialYear, month: initial
         if (response.meta?.total != null ? result.length >= Number(response.meta.total) : rows.length < 100) break;
         if (page >= 1000) throw new Error('Employee list exceeds pagination limit');
       }
-      return [...new Map(result.map(row => [row.id, row])).values()];
+      const uniqueRows = new Map(
+        result.map(row => [getEmployeeCode(row), row])
+      );
+      return [...uniqueRows.values()].filter(row =>
+        Boolean(getEmployeeCode(row))
+      );
     },
   });
-  const visible = (employees.data || []).filter(row => `${row.code ?? ''} ${row.full_name || row.name || ''}`.toLowerCase().includes(search.toLowerCase()));
+  const visible = (employees.data || []).filter(row => `${getEmployeeCode(row)} ${row.full_name || row.name || ''}`.toLowerCase().includes(search.toLowerCase()));
   const tr = (en, arabic) => ar ? arabic : en;
 
   // The HR API remains responsible for authorizing the sync request.
@@ -51,7 +64,8 @@ export default function ProfSyncButton({ type, year: initialYear, month: initial
 
   const sync = async () => {
     if (lock.current || disabled || !validPeriod) return;
-    if (type === 'hours' && mode === 'selected' && (!selected.length || employees.isError || employees.isFetching)) return;
+    if (type === 'hours' && (employees.isError || employees.isFetching)) return;
+    if (type === 'hours' && mode === 'selected' && !selected.length) return;
     lock.current = true;
     setBusy(true);
     onBusyChange?.(true);
@@ -59,7 +73,15 @@ export default function ProfSyncButton({ type, year: initialYear, month: initial
       const base = String(axiosClient.defaults.baseURL || '').replace(/\/+$/, '').replace(/\/v1$/, '');
       const suffix = { kpi: '/medical-writer-kpi/sync', hours: '/worked-hours/sync', tasks: '/sync' }[type];
       const payload = { year: Number(year), month: Number(month), dry_run: false };
-      if (type === 'hours' && mode === 'selected') payload.employee_ids = selected;
+      if (type === 'hours') {
+        const codes = mode === 'all'
+          ? (employees.data || []).map(row => getEmployeeCode(row))
+          : selected;
+        payload.employee_codes = [...new Set(codes.map(code => String(code).trim()).filter(Boolean))];
+        if (!payload.employee_codes.length) {
+          throw new Error(tr('No employee codes available', 'لا توجد اكواد موظفين متاحة'));
+        }
+      }
       const { data } = await axiosClient.post(`${base}/integrations/prof${suffix}`, payload);
       if (data?.status === false) throw new Error(data.message || 'Sync failed');
       if (type === 'tasks' && (data?.dry_run === true || data?.applied === false)) {
@@ -72,7 +94,33 @@ export default function ProfSyncButton({ type, year: initialYear, month: initial
         description: stats ? Object.entries(stats).filter(([, value]) => typeof value === 'number').map(([key, value]) => `${key.replaceAll('_', ' ')}: ${value}`).join(' · ') : data?.message,
       });
     } catch (error) {
-      toast.error(error.response?.data?.message || error.message || (ar ? 'فشلت المزامنة' : 'Sync failed'));
+      const responseData = error.response?.data;
+      let nestedData = null;
+      const nestedMessage = [
+        responseData?.message,
+        error.message,
+      ].find(message => typeof message === 'string' && message.includes('"missing_codes"'));
+
+      if (nestedMessage) {
+        const jsonStart = nestedMessage.indexOf('{');
+        if (jsonStart >= 0) {
+          try {
+            nestedData = JSON.parse(nestedMessage.slice(jsonStart));
+          } catch {
+            nestedData = null;
+          }
+        }
+      }
+
+      const missingCodes = Array.isArray(responseData?.missing_codes)
+        ? responseData.missing_codes
+        : Array.isArray(nestedData?.missing_codes)
+          ? nestedData.missing_codes
+          : [];
+      const message = missingCodes.length
+        ? `${tr('Codes missing in PROF', 'الاكواد غير موجودة في PROF')}: ${missingCodes.join(', ')}`
+        : responseData?.message || error.message || (ar ? 'فشلت المزامنة' : 'Sync failed');
+      toast.error(message);
     } finally {
       lock.current = false;
       setBusy(false);
@@ -109,13 +157,16 @@ export default function ProfSyncButton({ type, year: initialYear, month: initial
             <input className="w-full rounded-lg border p-2 text-sm" placeholder={tr('Search by name or code', 'البحث بالاسم أو الكود')} value={search} onChange={e => setSearch(e.target.value)} disabled={busy} />
             <div className="flex items-center justify-between text-sm"><span>{selected.length} {tr('selected', 'تم اختيارهم')}</span><button type="button" className="text-primary" disabled={busy} onClick={() => setSelected([])}>{tr('Clear selection', 'إلغاء الاختيار')}</button></div>
             <div className="max-h-56 overflow-y-auto rounded-lg border divide-y">
-              {employees.isFetching ? <p className="p-3 text-sm">{tr('Loading employees...', 'جارٍ تحميل الموظفين...')}</p> : employees.isError ? <button type="button" className="p-3 text-sm text-red-600" onClick={() => employees.refetch()}>{tr('Could not load employees. Retry', 'تعذر تحميل الموظفين. إعادة المحاولة')}</button> : visible.length ? visible.map(row => <label key={row.id} className="flex items-center gap-3 p-3 text-sm cursor-pointer"><input type="checkbox" disabled={busy} checked={selected.includes(row.id)} onChange={e => setSelected(prev => e.target.checked ? [...prev, row.id] : prev.filter(id => id !== row.id))} /><span>{row.code ?? row.id} - {row.full_name || row.name}</span></label>) : <p className="p-3 text-sm">{tr('No employees found', 'لا يوجد موظفون')}</p>}
+              {employees.isFetching ? <p className="p-3 text-sm">{tr('Loading employees...', 'جارٍ تحميل الموظفين...')}</p> : employees.isError ? <button type="button" className="p-3 text-sm text-red-600" onClick={() => employees.refetch()}>{tr('Could not load employees. Retry', 'تعذر تحميل الموظفين. إعادة المحاولة')}</button> : visible.length ? visible.map(row => {
+                const employeeCode = getEmployeeCode(row);
+                return <label key={employeeCode} className="flex items-center gap-3 p-3 text-sm cursor-pointer"><input type="checkbox" disabled={busy} checked={selected.includes(employeeCode)} onChange={e => setSelected(prev => e.target.checked ? [...prev, employeeCode] : prev.filter(code => code !== employeeCode))} /><span>{employeeCode} - {row.full_name || row.name}</span></label>;
+              }) : <p className="p-3 text-sm">{tr('No employees found', 'لا يوجد موظفون')}</p>}
             </div>
           </div>}
         </div>}
         <DialogFooter className="gap-2">
           <Button type="button" variant="outline" disabled={busy} onClick={() => setOpen(false)}>{tr('Cancel', 'إلغاء')}</Button>
-          <Button type="button" onClick={sync} disabled={busy || disabled || !validPeriod || (type === 'hours' && mode === 'selected' && (!selected.length || employees.isFetching || employees.isError))}><RefreshCw className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} />{busy ? tr('Syncing...', 'جارٍ المزامنة...') : tr('Confirm sync', 'تأكيد المزامنة')}</Button>
+          <Button type="button" onClick={sync} disabled={busy || disabled || !validPeriod || (type === 'hours' && (employees.isFetching || employees.isError || (!(employees.data || []).length) || (mode === 'selected' && !selected.length)))}><RefreshCw className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} />{busy ? tr('Syncing...', 'جارٍ المزامنة...') : tr('Confirm sync', 'تأكيد المزامنة')}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
