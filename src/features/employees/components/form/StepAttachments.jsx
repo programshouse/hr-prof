@@ -5,14 +5,14 @@ import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/forms/Form';
 import { Textarea } from '@/components/ui/textarea';
 
-export default function StepAttachments() {
+export default function StepAttachments({ cvRequired = false }) {
   const { t } = useTranslation();
 
   return (
     <StepSection title={t('applicants.steps.attachment')}>
       <div className="space-y-4">
         {/* CV / Resume */}
-        <FormField name="cv" label={t('employees.form.cvResume')}>
+        <FormField name="cv" label={t('employees.form.cvResume')} required={cvRequired}>
           {({ field: { value, onChange, ...field } }) => {
             // Get file name from FileList or existing value
             const getFileName = () => {

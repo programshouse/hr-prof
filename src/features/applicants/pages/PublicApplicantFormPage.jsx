@@ -247,7 +247,10 @@ export default function PublicApplicantFormPage() {
     const fields = stepFieldMap[currentStep] || [];
     if (fields.length) {
       const ok = await trigger(fields, { shouldFocus: true });
-      if (!ok) return;
+      if (!ok) {
+        toast.error(isArabic ? 'يرجى استكمال الحقول المطلوبة' : 'Please complete the required fields before continuing.');
+        return;
+      }
     }
 
     if (currentStep < TOTAL_STEPS) {
@@ -259,12 +262,29 @@ export default function PublicApplicantFormPage() {
     if (currentStep > 1) setCurrentStep((p) => p - 1);
   };
 
+  const handleStepChange = async (target) => {
+    if (target > currentStep) {
+      for (let step = currentStep; step < target; step++) {
+        if (!(await trigger(stepFieldMap[step], { shouldFocus: true }))) {
+          setCurrentStep(step);
+          return;
+        }
+      }
+    }
+    setCurrentStep(target);
+  };
+
   const handleFinalSubmit = async () => {
     const fields = stepFieldMap[7] || [];
     const ok = await trigger(fields, { shouldFocus: true });
     if (!ok) return;
 
-    await handleSubmit(onSubmit)();
+    await handleSubmit(onSubmit, (invalid) => {
+      const firstStep = Object.keys(stepFieldMap).find((step) =>
+        stepFieldMap[step].some((name) => invalid[name])
+      );
+      if (firstStep) setCurrentStep(Number(firstStep));
+    })();
   };
 
   return (
@@ -298,10 +318,11 @@ export default function PublicApplicantFormPage() {
             currentStep={currentStep}
             steps={applicantSteps}
             allowAll={false}
-            onStepChange={(s) => setCurrentStep(s)}
+            onStepChange={handleStepChange}
           />
 
           <form
+            data-applicant-validation="required-v2"
             onSubmit={(e) => e.preventDefault()}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
@@ -317,6 +338,18 @@ export default function PublicApplicantFormPage() {
                 getValues: methods.getValues,
               }}
             >
+              {[2, 4, 5, 6].includes(currentStep) && (
+                <p className="text-sm text-slate-600" role="note">
+                  <span className="text-red-600 font-semibold">* </span>
+                  {isArabic ? 'الحقول التالية مطلوبة لاستكمال الطلب' : 'Required to continue:'}{' '}
+                  {({
+                    2: isArabic ? 'الراتب المتوقع وتاريخ بدء العمل' : 'Expected Salary and Available Start Date',
+                    4: isArabic ? 'مؤهل تعليمي واحد على الأقل' : 'At least one education',
+                    5: isArabic ? 'لغة واحدة ومهارة واحدة على الأقل' : 'At least one language and one skill',
+                    6: isArabic ? 'السيرة الذاتية' : 'CV / Resume',
+                  })[currentStep]}
+                </p>
+              )}
               {currentStep === 1 && <StepPersonalInfoPublic setValue={setValue} watch={watch} />}
 
               {currentStep === 2 && (
@@ -351,6 +384,7 @@ export default function PublicApplicantFormPage() {
                 <StepSkillsAndLinks
                   register={register}
                   errors={errors}
+                  required
                   languageFields={languageFields}
                   addLanguage={addLanguage}
                   removeLanguage={removeLanguage}
@@ -359,9 +393,18 @@ export default function PublicApplicantFormPage() {
                 />
               )}
 
-              {currentStep === 6 && <StepAttachments />}
+              {currentStep === 6 && <StepAttachments cvRequired />}
 
               {currentStep === 7 && <StepConsents watch={watch} setValue={setValue} />}
+              {currentStep === 4 && (errors.educations?.root?.message || errors.educations?.message) && (
+                <p role="alert" className="text-destructive text-xs">
+                  {isArabic ? 'أضف مؤهلاً تعليمياً واحداً على الأقل' : 'Add at least one education.'}
+                </p>
+              )}
+              {currentStep === 5 && ['skills', 'languages'].map((name) => {
+                const message = errors[name]?.root?.message || errors[name]?.message;
+                return message ? <p key={name} role="alert" className="text-destructive text-xs">{isArabic ? (name === 'skills' ? 'أضف مهارة واحدة على الأقل' : 'أضف لغة واحدة على الأقل') : message}</p> : null;
+              })}
             </FormProvider>
 
             <div className="mx-auto flex max-w-[420px] items-center justify-between gap-3 pt-4">

@@ -83,7 +83,7 @@ export default function StepRoleAvailabilityPublic({ register, companyId: propCo
           )}
         </FormField>
 
-        <FormField name="available_start_date" label="Available Start Date">
+        <FormField name="available_start_date" label="Available Start Date" required>
           {({ field }) => (
             <DatePickerInput
               value={field.value || ''}
@@ -96,9 +96,9 @@ export default function StepRoleAvailabilityPublic({ register, companyId: propCo
           )}
         </FormField>
 
-        <FormField name="expected_salary" label="Expected Salary">
+        <FormField name="expected_salary" label="Expected Salary" required>
           {({ field }) => (
-            <Input {...field} id="expected_salary" type="number" className="h-9 text-sm" />
+            <Input {...field} id="expected_salary" aria-required="true" type="number" min="0" step="any" className="h-9 text-sm" />
           )}
         </FormField>
 

@@ -224,6 +224,7 @@ export default function StepSkillsAndLinks({
   removeLanguage,
   setValue,
   watch,
+  required = false,
 }) {
   const { t } = useTranslation();
   /* -------------------- Skills: name + level blocks -------------------- */
@@ -334,7 +335,7 @@ export default function StepSkillsAndLinks({
         {/* SKILLS: name + level blocks */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <Label>{t('employees.form.skills')}</Label>
+            <Label required={required}>{t('employees.form.skills')}</Label>
             <Button
               type="button"
               variant="outline"
@@ -434,7 +435,7 @@ export default function StepSkillsAndLinks({
         {/* LANGUAGES: searchable dropdown + level dropdown (no duplicate once chosen+level) */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <Label>{t('employees.form.languages')}</Label>
+            <Label required={required}>{t('employees.form.languages')}</Label>
             <Button
               type="button"
               variant="outline"

@@ -85,14 +85,14 @@ const experienceSchema = z.object({
 --------------------------------------------- */
 
 const educationSchema = z.object({
-  degree_level: optionalString,
-  field_of_study: optionalString,
-  institution: optionalString,
+  degree_level: z.string().trim().min(1, "Degree level is required"),
+  field_of_study: z.string().trim().min(1, "Field of study is required"),
+  institution: z.string().trim().min(1, "Institution is required"),
 
   institution_country: z.preprocess((val) => {
-    if (val === '' || val == null) return undefined;
+    if (val === '' || val == null) return 0;
     return val;
-  }, z.coerce.number().int().optional()),
+  }, z.coerce.number().int().min(1, 'Institution country is required')),
 
   start_date: z.preprocess((val) => {
     if (val == null || val === '') return '';
@@ -114,12 +114,12 @@ const educationSchema = z.object({
 --------------------------------------------- */
 
 const languageSchema = z.object({
-  language: optionalString,
-  level: optionalString,
+  language: z.string().trim().min(1, "Language is required"),
+  level: z.string().trim().min(1, "Language level is required"),
 });
 
 const skillSchema = z.object({
-  name: optionalString,
+  name: z.string().trim().min(1, "Skill name is required"),
   level: z.any().optional(),
 });
 
@@ -159,14 +159,14 @@ export const applicantSchema = z
       .min(1, 'Position is required'),
 
     work_setup: optionalString,
-    available_start_date: optionalDateString,
-    expected_salary: optionalString,
+    available_start_date: dateString.refine((value) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value, "Valid start date is required"),
+    expected_salary: z.string().trim().min(1, "Expected salary is required").refine((value) => Number.isFinite(Number(value)) && Number(value) >= 0, "Enter a valid salary"),
     how_did_you_hear_about_this_role: optionalString,
 
     experiences: z.array(experienceSchema).default([]),
-    educations: z.array(educationSchema).default([]),
-    skills: z.array(skillSchema).default([]),
-    languages: z.array(languageSchema).default([]),
+    educations: z.array(educationSchema).min(1, "Add at least one education").default([]),
+    skills: z.array(skillSchema).min(1, "Add at least one skill").default([]),
+    languages: z.array(languageSchema).min(1, "Add at least one language").default([]),
 
     certification_attatchment: z.any().optional(),
     facebook_link: optionalString,
@@ -174,7 +174,10 @@ export const applicantSchema = z
     github_link: optionalString,
     additional_link: optionalString,
 
-    cv: z.any().optional(),
+    cv: z.any().refine((value) => {
+      const file = typeof FileList !== 'undefined' && value instanceof FileList ? value[0] : value;
+      return typeof File !== 'undefined' && file instanceof File && file.size > 0 && /\.(pdf|doc|docx)$/i.test(file.name);
+    }, 'Upload a CV (PDF, DOC or DOCX)'),
     cover_letter: optionalString,
 
     consent_data_processing: z.boolean().optional(),

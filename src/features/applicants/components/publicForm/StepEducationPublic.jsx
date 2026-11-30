@@ -184,7 +184,7 @@ export default function StepEducationPublic({
     <StepSection title="Education">
       {/* Header with + icon (no form until user clicks +) */}
       <div className="mb-4 flex items-center justify-between">
-        <span className="text-sm text-slate-600">Add your academic background.</span>
+        <span className="text-sm text-slate-600">Add at least one education. <span className="text-destructive">*</span></span>
         <Button type="button" variant="outline" size="icon" onClick={handleAdd}>
           <Plus className="size-4" />
         </Button>
@@ -205,7 +205,7 @@ export default function StepEducationPublic({
           const studyChoice = watch(`educations.${index}.field_of_study`) || '';
           const studyOther = watch(`educations.${index}.field_of_study_other`) || '';
           const openStudy = !!openStudyByIndex[index];
-          const isOtherSelected = studyChoice === FIELD_OTHER_VALUE;
+          const isOtherSelected = watch(`educations.${index}.field_of_study_choice`) === FIELD_OTHER_VALUE;
 
           // What to show on the button
           const studyButtonLabel = isOtherSelected
