@@ -83,6 +83,7 @@ const STEP_FIELD_MAP = {
     'employee.department_id',
     'employee.branch_id',
     'employee.task_manager',
+    'employee.leave_renewal_type',
     // 'employee.manager_id',
     'employee.has_fingerprint',
     'employee.shift_id',
@@ -163,6 +164,7 @@ const DEFAULT_VALUES = {
     department_id: '',
     branch_id: [],
     task_manager: [],
+    leave_renewal_type: 'policy',
     manager_id: '',
     position_id: '',
     shift_id: '',
@@ -424,6 +426,7 @@ function mapPersonalDataApiToForm(apiData) {
       department_id: apiEmployee.department_id ?? '',
       branch_id: branchIds,
       task_manager: normalizeTaskManagerIds(apiEmployee.task_manager),
+      leave_renewal_type: apiEmployee.leave_renewal_type === 'calendar_year' ? 'calendar_year' : 'policy',
       manager_id: apiEmployee.manager_id ?? '',
       position_id:
         apiEmployee.position_id ?? applicant.position_applied_for_id ?? applicant.position_id ?? '',
@@ -738,6 +741,7 @@ const getStepFields = (stepConfig, getValues, setValue) => {
       'employee.department_id',
       'employee.branch_id',
       'employee.task_manager',
+    'employee.leave_renewal_type',
       // 'employee.manager_id',
       'employee.has_fingerprint',
       'employee.shift_id',
@@ -975,6 +979,7 @@ export default function EmployeeFormDialog({
               ? [Number(formValues.employee.branch_id)].filter(Number.isFinite)
               : [],
           task_manager: normalizeTaskManagerIds(formValues?.employee?.task_manager),
+          leave_renewal_type: formValues?.employee?.leave_renewal_type === 'calendar_year' ? 'calendar_year' : 'policy',
           manager_id:
             formValues?.employee?.manager_id === '' || formValues?.employee?.manager_id == null
               ? ''

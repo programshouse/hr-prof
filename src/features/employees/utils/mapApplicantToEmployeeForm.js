@@ -158,6 +158,7 @@ export default function mapApplicantToEmployeeForm(applicant = {}) {
       code: safeString(applicant?.employee?.code),
       department_id: toNumberOrEmpty(applicant?.employee?.department_id),
       task_manager: normalizeIdArray(applicant?.employee?.task_manager),
+      leave_renewal_type: applicant?.employee?.leave_renewal_type === 'calendar_year' ? 'calendar_year' : 'policy',
       manager_id: toNumberOrEmpty(applicant?.employee?.manager_id),
       branch_id: toNumberOrEmpty(applicant?.employee?.branch_id),
       position_id: toNumberOrEmpty(

@@ -94,7 +94,7 @@ getEmployees: async (params = {}) => {
   },
 
   updateEmployee: async ({ id, values }) => {
-    const formData = buildEmployeeFormData(values);
+    const formData = buildEmployeeFormData(values, { clearEmptySupervisors: true });
     formData.append('_method', 'PUT');
 
     const response = await axiosClient.post(`/employees/${id}`, formData, {

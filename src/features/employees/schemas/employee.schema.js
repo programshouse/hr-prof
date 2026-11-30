@@ -257,6 +257,7 @@ const employeeInnerSchema = z
 
     branch_id: z.array(z.coerce.number()).optional().default([]),
     task_manager: z.array(z.coerce.number().int().positive()).optional().default([]),
+    leave_renewal_type: z.enum(['policy', 'calendar_year']).default('policy'),
 
     manager_id: optionalNumber,
 

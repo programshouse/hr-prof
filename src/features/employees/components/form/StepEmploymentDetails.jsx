@@ -135,6 +135,7 @@ export default function StepEmploymentDetails({ register, setValue, watch, error
 
   React.useEffect(() => {
     register('employee.task_manager');
+    register('employee.leave_renewal_type');
   }, [register]);
 
   const selectedShift = React.useMemo(
@@ -894,6 +895,42 @@ export default function StepEmploymentDetails({ register, setValue, watch, error
               )
             }
           />
+          {selectedTaskManagerIds.length > 0 && (
+            <button
+              type="button"
+              className="text-xs text-red-600 hover:underline"
+              onClick={() => setValue('employee.task_manager', [], { shouldDirty: true, shouldValidate: true })}
+            >
+              {t('employees.form.clearSupervisors')}
+            </button>
+          )}
+        </div>
+
+        {/* Leave Renewal Type */}
+        <div className="space-y-1.5">
+          <Label htmlFor="employee_leave_renewal_type">
+            {t('employees.form.leaveRenewalType')}
+          </Label>
+          <Select
+            value={watch('employee.leave_renewal_type') || 'policy'}
+            onValueChange={(value) =>
+              setValue('employee.leave_renewal_type', value, {
+                shouldDirty: true,
+                shouldValidate: true,
+              })
+            }
+          >
+            <SelectTrigger id="employee_leave_renewal_type">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="policy">{t('employees.form.leaveRenewalPolicy')}</SelectItem>
+              <SelectItem value="calendar_year">{t('employees.form.leaveRenewalCalendarYear')}</SelectItem>
+            </SelectContent>
+          </Select>
+          {employeeErrors.leave_renewal_type && (
+            <p className="mt-1 text-xs text-red-500">{employeeErrors.leave_renewal_type.message}</p>
+          )}
         </div>
 
         {/* Fingerprint */}
