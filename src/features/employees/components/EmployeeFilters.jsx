@@ -349,6 +349,7 @@ function FilterDateRangePicker({
   filters = {},
   onFiltersChange = () => {},
   hideDepartment = false,
+  hidePosition = false,
   showStatus = false,
   hideType = false,
   hideDateFilters = false,
@@ -424,7 +425,9 @@ function FilterDateRangePicker({
 
     isActive(filters.shift_id) ||
 
-    isActive(filters.position_id) ||
+    (!hidePosition &&
+      isActive(filters.position_id)
+    ) ||
 
     (!hideDepartment &&
       isActive(filters.department_id)
@@ -559,21 +562,23 @@ function FilterDateRangePicker({
 
 
 
-          <div className="min-w-[140px] flex-1">
-            <SearchableSelect
-              value={
-                filters.position_id
-                  ? String(filters.position_id)
-                  : 'all'
-              }
-              onValueChange={(v)=>
-                setFilter('position_id',v)
-              }
-              options={positions}
-              placeholder={t('filters.job')}
-              allOption={t('filters.allPositions')}
-            />
-          </div>
+          {!hidePosition && (
+            <div className="min-w-[140px] flex-1">
+              <SearchableSelect
+                value={
+                  filters.position_id
+                    ? String(filters.position_id)
+                    : 'all'
+                }
+                onValueChange={(v)=>
+                  setFilter('position_id',v)
+                }
+                options={positions}
+                placeholder={t('filters.job')}
+                allOption={t('filters.allPositions')}
+              />
+            </div>
+          )}
 
 
 

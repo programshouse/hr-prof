@@ -140,7 +140,6 @@ export default function MedicalWriterHoursPage() {
       Object.fromEntries(
         [
           'shift_id',
-          'position_id',
           'department_id',
           'branch_id',
           'employment_type',
@@ -360,6 +359,7 @@ export default function MedicalWriterHoursPage() {
           setPage(1);
         }}
         showStatus
+        hidePosition
       />
 
       {/* Page Size */}
