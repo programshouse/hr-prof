@@ -53,6 +53,7 @@ const PATH_SEGMENT_OVERRIDES = {
   'branch-transfers': 'navigation.branchTransfer',
   'activity-logs': 'navigation.activityLogs',
   'commission-performance': 'navigation.commissionPerformance',
+  'medical-writer-hours': 'medicalWriterHours.title',
   'kpi-performance': 'navigation.kpiPerformance',
   'external-missions': 'navigation.externalMissions',
   'employee-tasks': 'navigation.employeeTasks',

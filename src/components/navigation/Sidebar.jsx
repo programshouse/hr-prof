@@ -854,6 +854,12 @@ const getPerformanceGroup = (t) => ({
 
   children: [
     {
+      path: '/medical-writer-hours',
+      label: t('medicalWriterHours.title'),
+      icon: ChartNoAxesColumnIncreasing,
+      superAdminOnly: true,
+    },
+    {
       path: '/kpi-performance',
       label: t('navigation.kpiPerformance'),
       icon: ChartNoAxesColumnIncreasing,
@@ -1363,7 +1369,7 @@ export function Sidebar() {
     if (isSuperAdmin) return group;
     const filtered = (group.children || []).filter(
       (child) =>
-        !child.isHidden &&
+        !child.isHidden && !child.superAdminOnly &&
         hasItemPermission(child.permissions, permissions, isSuperAdmin),
     );
     return {

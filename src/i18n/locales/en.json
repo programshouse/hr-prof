@@ -5524,5 +5524,38 @@
       "title": "Expiring National IDs",
       "description": "Employees whose National IDs are expired or approaching their expiry date"
     }
+  },
+  "medicalWriterHours": {
+  "title": "Medical Writer Hours Comparison",
+  "threshold": "Difference Threshold (%)",
+  "compare": "Compare",
+  "reset": "Reset Filters",
+  "search": "Search by name or code",
+  "clear": "Clear search",
+  "allPositions": "All Positions",
+  "allDirections": "All Directions",
+  "entries": "Show Entries",
+  "error": "Could not load comparison report.",
+  "retry": "Retry",
+  "empty": "No matching records",
+  "showing": "Showing {{from}} to {{to}} of {{total}} entries",
+  "directions": {
+    "prof_more": "PROF More",
+    "hr_more": "HR More",
+    "equal": "Equal"
+  },
+  "columns": {
+    "employee_id": "ID",
+    "employee_code": "Employee Code",
+    "employee_name": "Employee Name",
+    "position": "Position",
+    "prof_hours": "PROF Hours",
+    "hr_fingerprint_hours": "HR Fingerprint Hours",
+    "difference_hours": "Difference Hours",
+    "difference_percent": "Difference (%)",
+    "direction": "Direction",
+    "prof_sessions": "PROF Sessions",
+    "hr_verified_days": "HR Verified Days"
   }
+}
 }

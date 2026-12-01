@@ -87,6 +87,7 @@ const KpiPerformanceFormPage = lazy(
   () => import('@/features/kpi/pages/KpiPerformanceFormPage.jsx')
 );
 
+const MedicalWriterHoursPage = lazy(() => import('@/features/kpi/pages/MedicalWriterHoursPage.jsx'));
 const FreelancersPage = lazy(() => import('@/features/kpi/pages/FreelancersPage.jsx'));
 
 const CommissionEmployeesListPage = lazy(
@@ -370,6 +371,7 @@ export const router = createBrowserRouter([
               { path: '/kpi-performance', element: <KpiEmployeesListPage /> },
               { path: '/kpi-performance/:employeeId', element: <KpiPerformanceFormPage /> },
               { path: '/freelancers', element: <FreelancersPage /> },
+              { element: <SuperAdminGuard />, children: [{ path: '/medical-writer-hours', element: <MedicalWriterHoursPage /> }] },
 
               { path: '/commission-performance', element: <CommissionEmployeesListPage /> },
               {

@@ -5653,5 +5653,38 @@
       "title": "الرقم القومي المنتهي والقريب من الانتهاء",
       "description": "الموظفون الذين انتهى الرقم القومي الخاص بهم أو اقترب موعد انتهائه"
     }
+  },
+  "medicalWriterHours": {
+  "title": "مقارنة ساعات الكتاب الطبيين",
+  "threshold": "حد الفرق (%)",
+  "compare": "مقارنة",
+  "reset": "إعادة ضبط الفلاتر",
+  "search": "بحث بالاسم أو الكود",
+  "clear": "مسح البحث",
+  "allPositions": "كل الوظائف",
+  "allDirections": "كل الاتجاهات",
+  "entries": "عرض السجلات",
+  "error": "تعذر تحميل تقرير المقارنة",
+  "retry": "إعادة المحاولة",
+  "empty": "لا توجد سجلات مطابقة",
+  "showing": "عرض {{from}} إلى {{to}} من {{total}} سجل",
+  "directions": {
+    "prof_more": "ساعات بروف أكثر",
+    "hr_more": "ساعات الموارد البشرية أكثر",
+    "equal": "متساوية"
+  },
+  "columns": {
+    "employee_id": "المعرف",
+    "employee_code": "كود الموظف",
+    "employee_name": "اسم الموظف",
+    "position": "الوظيفة",
+    "prof_hours": "ساعات بروف",
+    "hr_fingerprint_hours": "ساعات البصمة",
+    "difference_hours": "فرق الساعات",
+    "difference_percent": "نسبة الفرق (%)",
+    "direction": "الاتجاه",
+    "prof_sessions": "جلسات بروف",
+    "hr_verified_days": "الأيام المؤكدة"
   }
+}
 }
