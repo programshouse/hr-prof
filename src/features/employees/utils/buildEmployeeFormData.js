@@ -31,7 +31,7 @@ const isFileFieldKey = (key = '') => {
   return false;
 };
 
-export function buildEmployeeFormData(values, { clearEmptySupervisors = false } = {}) {
+export function buildEmployeeFormData(values) {
   const formData = new FormData();
 
   let processedValues = values;
@@ -152,9 +152,6 @@ export function buildEmployeeFormData(values, { clearEmptySupervisors = false } 
     if (data && typeof data === 'object' && !(data instanceof Date)) {
       if (Array.isArray(data)) {
         if (data.length === 0) {
-          if (parentKey === 'employee[task_manager]' && clearEmptySupervisors) {
-            formData.append(parentKey, '[]');
-          }
           if (parentKey === 'employee[weekly_work_days]' && shouldForceClearWeeklyWorkDays) {
             formData.append(parentKey, '[]');
           }

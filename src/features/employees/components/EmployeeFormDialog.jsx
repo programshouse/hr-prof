@@ -1113,7 +1113,14 @@ export default function EmployeeFormDialog({
     let result;
     if (isEdit) {
       const personalDataId = values?.id || formValues?.id;
-      result = await updatePersonal.mutateAsync({ id: personalDataId, values: payload });
+      const clearTaskManagers =
+        normalizeTaskManagerIds(formValues?.employee?.task_manager).length > 0 &&
+        normalizeTaskManagerIds(values?.employee?.task_manager).length === 0;
+      result = await updatePersonal.mutateAsync({
+        id: personalDataId,
+        values: payload,
+        clearTaskManagers,
+      });
 
       toast.success(result?.message || 'Employee updated successfully');
 

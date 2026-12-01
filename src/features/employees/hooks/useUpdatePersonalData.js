@@ -8,7 +8,8 @@ export function useUpdatePersonalData() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, values }) => employeesApi.updatePersonalData({ id, values }),
+    mutationFn: ({ id, values, clearTaskManagers = false }) =>
+      employeesApi.updatePersonalData({ id, values, clearTaskManagers }),
 
     onSuccess: (_data, variables) => {
       // refresh anything that depends on employee list/details
