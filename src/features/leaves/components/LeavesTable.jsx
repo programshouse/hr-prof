@@ -112,6 +112,22 @@ export default function LeavesTable({ data = [], loading, onEdit }) {
         ),
       },
 
+            {
+        accessorKey: 'manager_status',
+        header: t('tables.headers.managerStatus', 'Manager Status'),
+        cell: ({ row }) => {
+          const status = row.original.manager_status || 'pending';
+          const colorClass = getRequestStatusColorClass(status);
+
+          return (
+            <span
+              className={`inline-flex min-w-24 justify-center rounded-md px-2 py-1 text-xs font-medium md:rounded-lg md:px-3 md:py-1.5 md:text-sm ${colorClass}`}
+            >
+              {translateRequestStatus(t, status)}
+            </span>
+          );
+        },
+      },
       {
         accessorKey: 'replaced_employee.full_name',
         header: t('tables.headers.replacement'),
@@ -139,22 +155,6 @@ export default function LeavesTable({ data = [], loading, onEdit }) {
         },
       },
 
-      {
-        accessorKey: 'manager_status',
-        header: t('tables.headers.managerStatus', 'Manager Status'),
-        cell: ({ row }) => {
-          const status = row.original.manager_status || 'pending';
-          const colorClass = getRequestStatusColorClass(status);
-
-          return (
-            <span
-              className={`inline-flex min-w-24 justify-center rounded-md px-2 py-1 text-xs font-medium md:rounded-lg md:px-3 md:py-1.5 md:text-sm ${colorClass}`}
-            >
-              {translateRequestStatus(t, status)}
-            </span>
-          );
-        },
-      },
 
       {
         id: 'actions',

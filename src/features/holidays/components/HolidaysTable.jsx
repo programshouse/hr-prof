@@ -150,7 +150,31 @@ export default function HolidaysTable({ data = [], loading, onEdit }) {
         header: t('holidays.headers.to'),
         cell: ({ row }) => <span>{formatDateOnly(row.original.to)}</span>,
       },
+      {
+        accessorKey: 'manager_status',
+        header: t('holidays.headers.managerStatus', 'Manager Status'),
+        cell: ({ row }) => {
+          const statusKey = normalizeKey(row.original.manager_status || 'pending');
 
+          const statusColors = {
+            approved: 'bg-green-100 text-green-700',
+            rejected: 'bg-red-100 text-red-700',
+            pending: 'bg-gray-100 text-gray-700',
+          };
+
+          return (
+            <span
+              className={`inline-flex min-w-24 justify-center rounded-md px-2 py-1 text-xs font-medium md:rounded-lg md:px-3 md:py-1.5 md:text-sm ${
+                statusColors[statusKey] || 'bg-gray-100 text-gray-700'
+              }`}
+            >
+              {t(`holidays.status.${statusKey}`, {
+                defaultValue: row.original.manager_status || '—',
+              })}
+            </span>
+          );
+        },
+      },
       {
         accessorKey: 'type',
         header: t('holidays.headers.type'),
@@ -188,31 +212,7 @@ export default function HolidaysTable({ data = [], loading, onEdit }) {
         },
       },
 
-      {
-        accessorKey: 'manager_status',
-        header: t('holidays.headers.managerStatus', 'Manager Status'),
-        cell: ({ row }) => {
-          const statusKey = normalizeKey(row.original.manager_status || 'pending');
 
-          const statusColors = {
-            approved: 'bg-green-100 text-green-700',
-            rejected: 'bg-red-100 text-red-700',
-            pending: 'bg-gray-100 text-gray-700',
-          };
-
-          return (
-            <span
-              className={`inline-flex min-w-24 justify-center rounded-md px-2 py-1 text-xs font-medium md:rounded-lg md:px-3 md:py-1.5 md:text-sm ${
-                statusColors[statusKey] || 'bg-gray-100 text-gray-700'
-              }`}
-            >
-              {t(`holidays.status.${statusKey}`, {
-                defaultValue: row.original.manager_status || '—',
-              })}
-            </span>
-          );
-        },
-      },
 
       {
         id: 'actions',
