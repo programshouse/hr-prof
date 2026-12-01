@@ -92,6 +92,8 @@ const STEP_FIELD_MAP = {
     'employee.employment_type_id',
     'employee.part_time_mode',
     'employee.monthly_hours_required',
+    'employee.monthly_work_days',
+    'employee.monthly_paid_weekend_days',
     'employee.weekly_work_days',
     'employee.fixed_from',
     'employee.fixed_to',
@@ -175,6 +177,8 @@ const DEFAULT_VALUES = {
     national_id_expiry_date: '',
     part_time_mode: undefined,
     monthly_hours_required: '',
+    monthly_work_days: '',
+    monthly_paid_weekend_days: '',
     weekly_work_days: {},
     fixed_shift: false,
     fixed_from: '',
@@ -442,6 +446,8 @@ function mapPersonalDataApiToForm(apiData) {
           ? (apiEmployee.part_time_type ?? undefined)
           : undefined,
       monthly_hours_required: apiEmployee.monthly_hours_required ?? '',
+      monthly_work_days: apiEmployee.monthly_work_days ?? '',
+      monthly_paid_weekend_days: apiEmployee.monthly_paid_weekend_days ?? '',
       weekly_work_days: weeklyWorkDaysUI,
       _weekly_work_days_raw: apiEmployee.weekly_work_days ?? null,
       salary_type: apiEmployee.salary_type ?? 'single',
@@ -642,6 +648,14 @@ function buildPayload(values) {
     emp.weekly_work_days = days;
   }
 
+  if (isPartTime && !isFreelancer && emp.part_time_type === 'monthly_days') {
+    emp.monthly_work_days = Number(emp.monthly_work_days);
+    emp.monthly_paid_weekend_days = Number(emp.monthly_paid_weekend_days);
+  } else {
+    emp.monthly_work_days = '';
+    emp.monthly_paid_weekend_days = '';
+  }
+
   if (emp.kpi === '' || emp.kpi == null) {
     emp.kpi = null;
   } else {
@@ -757,6 +771,8 @@ const getStepFields = (stepConfig, getValues, setValue) => {
 
       if (partTimeMode === 'hours') {
         fields = [...ptBase, 'employee.monthly_hours_required'];
+      } else if (partTimeMode === 'monthly_days') {
+        fields = [...ptBase, 'employee.monthly_work_days', 'employee.monthly_paid_weekend_days', 'employee.weekly_work_days'];
       } else if (partTimeMode === 'days') {
         fields = [...ptBase, 'employee.weekly_work_days'];
       } else {

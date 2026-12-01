@@ -283,8 +283,10 @@ const employeeInnerSchema = z
     end_date: optionalDateString,
     national_id_expiry_date: optionalDateString,
 
-    part_time_mode: z.enum(['hours', 'days']).optional(),
+    part_time_mode: z.enum(['hours', 'days', 'monthly_days']).optional(),
     monthly_hours_required: hoursNumber,
+    monthly_work_days: optionalNumber,
+    monthly_paid_weekend_days: optionalNumber,
 
     weekly_work_days: weeklyWorkDaysFlexible,
     days: z.array(daySchema).optional(),
@@ -467,7 +469,16 @@ export const employeeSchema = z
         });
       }
 
-      if (emp.part_time_mode === 'days') {
+      if (emp.part_time_mode === 'monthly_days') {
+        for (const [field, min] of [['monthly_work_days', 1], ['monthly_paid_weekend_days', 0]]) {
+          const value = emp[field];
+          if (!Number.isInteger(value) || value < min || value > 31) {
+            ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['employee', field], message: `Enter a whole number from ${min} to 31.` });
+          }
+        }
+      }
+
+      if (emp.part_time_mode === 'days' || emp.part_time_mode === 'monthly_days') {
         const days = emp.weekly_work_days || {};
         const fixedShiftEnabled =
           emp.fixed_shift === true ||

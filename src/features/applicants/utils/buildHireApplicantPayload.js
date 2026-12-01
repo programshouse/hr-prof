@@ -251,6 +251,8 @@ export default function buildHireApplicantPayload(values = {}) {
 
       part_time_type: finalPartTimeType,
       monthly_hours_required: finalMonthlyHoursRequired,
+      monthly_work_days: finalPartTimeType === 'monthly_days' ? toNumberOrNull(employeeValues.monthly_work_days) : null,
+      monthly_paid_weekend_days: finalPartTimeType === 'monthly_days' ? toNumberOrNull(employeeValues.monthly_paid_weekend_days) : null,
       weekly_work_days: finalWeeklyWorkDays,
 
       position_kpi_item_ids: normalizeKpiIds(employeeValues.position_kpi_item_ids),

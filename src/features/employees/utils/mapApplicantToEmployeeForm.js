@@ -176,6 +176,8 @@ export default function mapApplicantToEmployeeForm(applicant = {}) {
       part_time_mode: safeString(applicant?.employee?.part_time_type),
       part_time_type: safeString(applicant?.employee?.part_time_type),
       monthly_hours_required: applicant?.employee?.monthly_hours_required ?? '',
+      monthly_work_days: applicant?.employee?.monthly_work_days ?? '',
+      monthly_paid_weekend_days: applicant?.employee?.monthly_paid_weekend_days ?? '',
 
       weekly_work_days:
         typeof applicant?.employee?.weekly_work_days === 'string'

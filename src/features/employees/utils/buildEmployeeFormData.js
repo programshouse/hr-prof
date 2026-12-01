@@ -102,8 +102,8 @@ export function buildEmployeeFormData(values, { clearEmptySupervisors = false } 
       if (partTimeType === 'hours') {
         processedValues.employee.part_time_type = 'hours';
         processedValues.employee.weekly_work_days = [];
-      } else if (partTimeType === 'days') {
-        processedValues.employee.part_time_type = 'days';
+      } else if (['days', 'monthly_days'].includes(partTimeType)) {
+        processedValues.employee.part_time_type = partTimeType;
         processedValues.employee.monthly_hours_required = '';
       }
     } else {
@@ -112,6 +112,11 @@ export function buildEmployeeFormData(values, { clearEmptySupervisors = false } 
       processedValues.employee.monthly_hours_required = '';
       processedValues.employee._manually_set_working_mode = undefined;
     }
+  }
+
+  if (processedValues?.employee && (!isPartTime || isFreelancer || partTimeType !== 'monthly_days')) {
+    processedValues.employee.monthly_work_days = '';
+    processedValues.employee.monthly_paid_weekend_days = '';
   }
 
   const shouldForceClearWeeklyWorkDays =

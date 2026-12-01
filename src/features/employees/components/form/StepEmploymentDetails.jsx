@@ -161,8 +161,8 @@ export default function StepEmploymentDetails({ register, setValue, watch, error
   const showWorkingModeSection = isPartTime || isFreelancer;
   const showHoursField = (isPartTime || isFreelancer) && partTimeMode === 'hours';
 
-  const showDaysSchedule = isFullTime || (isPartTime && partTimeMode === 'days');
-  const showFixedShiftSection = isFullTime || (isPartTime && partTimeMode === 'days');
+  const showDaysSchedule = isFullTime || (isPartTime && ['days', 'monthly_days'].includes(partTimeMode));
+  const showFixedShiftSection = showDaysSchedule;
 
   const weeklyWorkDaysRaw = watch('employee.weekly_work_days');
   const weeklyWorkDays = React.useMemo(
@@ -236,7 +236,12 @@ export default function StepEmploymentDetails({ register, setValue, watch, error
       });
     }
 
-    if (mode === 'days') {
+    setValue('employee.part_time_type', mode, { shouldDirty: true });
+    if (mode === 'monthly_days') {
+      if (watch('employee.monthly_work_days') == null || watch('employee.monthly_work_days') === '') setValue('employee.monthly_work_days', 13, { shouldDirty: true });
+      if (watch('employee.monthly_paid_weekend_days') == null || watch('employee.monthly_paid_weekend_days') === '') setValue('employee.monthly_paid_weekend_days', 2, { shouldDirty: true });
+    }
+    if (mode === 'days' || mode === 'monthly_days') {
       setValue('employee.monthly_hours_required', '', {
         shouldDirty: true,
         shouldValidate: false,
@@ -597,7 +602,7 @@ export default function StepEmploymentDetails({ register, setValue, watch, error
 
   React.useEffect(() => {
     if (!showDaysSchedule) return;
-    if (isPartTime && partTimeMode !== 'days') return;
+    if (isPartTime && !['days', 'monthly_days'].includes(partTimeMode)) return;
     if (hasManuallySetFixedShift.current) return;
 
     const enabledDays = Object.entries(weeklyWorkDays)
@@ -1113,9 +1118,26 @@ export default function StepEmploymentDetails({ register, setValue, watch, error
                 </span>
                 <span>{t('employees.form.daysLabel')}</span>
               </label>
+              {isPartTime && (
+                <label className={cn('inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition', partTimeMode === 'monthly_days' ? 'text-primary border-primary' : 'text-slate-600')}>
+                  <input type="radio" name="employee.part_time_mode" checked={partTimeMode === 'monthly_days'} onChange={() => handleWorkingModeChange('monthly_days')} />
+                  <span>{t('employees.form.monthlyDays')}</span>
+                </label>
+              )}
             </div>
           </div>
 
+          {isPartTime && partTimeMode === 'monthly_days' && (
+            <>
+              {['monthly_work_days', 'monthly_paid_weekend_days'].map((field) => (
+                <div key={field} className="space-y-1.5">
+                  <Label htmlFor={`employee_${field}`} required>{t(`employees.form.${field === 'monthly_work_days' ? 'monthlyWorkDays' : 'monthlyPaidWeekendDays'}`)}</Label>
+                  <Input id={`employee_${field}`} type="number" min={field === 'monthly_work_days' ? 1 : 0} max={31} step={1} className="h-9 text-sm" {...register(`employee.${field}`)} />
+                  {employeeErrors[field] && <p className="mt-1 text-xs text-red-500">{employeeErrors[field].message}</p>}
+                </div>
+              ))}
+            </>
+          )}
           {showHoursField && (
             <div className="space-y-1.5">
               <Label htmlFor="employee_monthly_hours_required" required>
