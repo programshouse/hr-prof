@@ -163,7 +163,7 @@ function getEmployeeDisplayName(employeeId, employees = [], penalty = null, fall
   return fallback;
 }
 
-export default function PenaltyModal({ open, onOpenChange, penalty, onSuccess, defaultEmployeeIds = [], employeeName = null }) {
+export default function PenaltyModal({ open, onOpenChange, penalty, onSuccess, defaultEmployeeIds = [], employeeName = null, lockEmployee = false }) {
   const isEditMode = !!penalty;
   const penaltyId = penalty?.id || penalty?.penalty_id;
 
@@ -174,7 +174,7 @@ export default function PenaltyModal({ open, onOpenChange, penalty, onSuccess, d
 
   // In employee-login + create mode: show employee as static read-only text
   const isEmployeeLogin = authSource === 'employee-login';
-  const showStaticEmployee = isEmployeeLogin && !isEditMode && defaultEmployeeIds.length > 0;
+  const showStaticEmployee = (isEmployeeLogin || lockEmployee) && !isEditMode && defaultEmployeeIds.length > 0;
 
   const penaltySchema = useMemo(() => createPenaltySchema(t), [t]);
 
@@ -265,7 +265,7 @@ export default function PenaltyModal({ open, onOpenChange, penalty, onSuccess, d
   }, [calculationType, form]);
 
   const handleEmployeeChange = (value) => {
-    if (isEditMode) return;
+    if (isEditMode || showStaticEmployee) return;
 
     setSelectedEmployeeIds(value);
 

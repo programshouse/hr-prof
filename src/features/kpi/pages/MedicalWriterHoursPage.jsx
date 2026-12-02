@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
+import { Plus } from 'lucide-react';
+import PenaltyModal from '@/features/penalties/components/PenaltyModal';
 import { useSearchParams } from 'react-router-dom';
 
 import { MonthNavigation } from '@/features/fingerprintIssues/components/MonthNavigation';
@@ -72,6 +74,8 @@ export default function MedicalWriterHoursPage() {
   const user = useAuthStore((state) => state.user);
 
   // State
+
+  const [penaltyEmployee, setPenaltyEmployee] = useState(null);
 
   const [date, setDate] = useState(currentMonth);
 
@@ -417,6 +421,9 @@ export default function MedicalWriterHoursPage() {
                   </button>
                 </TableHead>
               ))}
+              <TableHead className="px-6 text-center text-xs font-bold text-slate-900">
+                {t('penalties.modal.addPenalty')}
+              </TableHead>
             </TableRow>
           </TableHeader>
 
@@ -435,6 +442,9 @@ export default function MedicalWriterHoursPage() {
                         <div className="h-4 w-20 animate-pulse rounded bg-slate-200" />
                       </TableCell>
                     ))}
+                    <TableCell>
+                      <div className="h-4 w-20 animate-pulse rounded bg-slate-200" />
+                    </TableCell>
                   </TableRow>
                 )
               )
@@ -443,7 +453,7 @@ export default function MedicalWriterHoursPage() {
 
               <TableRow>
                 <TableCell
-                  colSpan={columns.length}
+                  colSpan={columns.length + 1}
                   className="py-10 text-center"
                 >
                   {tr('threshold')} ≥ 0
@@ -454,7 +464,7 @@ export default function MedicalWriterHoursPage() {
 
               <TableRow>
                 <TableCell
-                  colSpan={columns.length}
+                  colSpan={columns.length + 1}
                   className="py-10 text-center"
                 >
                   <p
@@ -478,7 +488,7 @@ export default function MedicalWriterHoursPage() {
               // Empty State
 
               <TableRow>
-                <TableCell colSpan={columns.length}>
+                <TableCell colSpan={columns.length + 1}>
                   <EmptyState title={tr('empty')} />
                 </TableCell>
               </TableRow>
@@ -525,12 +535,39 @@ export default function MedicalWriterHoursPage() {
                       )}
                     </TableCell>
                   ))}
+                  <TableCell className="px-6 text-center">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="whitespace-nowrap"
+                      disabled={!row.employee_id}
+                      onClick={() => setPenaltyEmployee({
+                        id: String(row.employee_id),
+                        name: row.employee_name,
+                      })}
+                    >
+                      <Plus className="size-4" />
+                      {t('penalties.modal.addPenalty')}
+                    </Button>
+                  </TableCell>
                 </TableRow>
               ))
             )}
           </TableBody>
         </Table>
       </div>
+
+      {penaltyEmployee && (
+        <PenaltyModal
+          open
+          onOpenChange={(open) => !open && setPenaltyEmployee(null)}
+          penalty={null}
+          defaultEmployeeIds={[penaltyEmployee.id]}
+          employeeName={penaltyEmployee.name}
+          lockEmployee
+        />
+      )}
 
       {/* Pagination */}
 
