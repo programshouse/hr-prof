@@ -318,13 +318,26 @@ export function resolvePositionDisplayName(
       ? source.position
       : source;
 
+  const isPositionRecord =
+    typeof source === 'object' &&
+    source !== null &&
+    source.position === undefined &&
+    source.position_id === undefined &&
+    source.position_name === undefined &&
+    source.position_name_ar === undefined &&
+    source.employee === undefined &&
+    source.employee_code === undefined &&
+    source.code === undefined &&
+    source.full_name === undefined &&
+    source.email === undefined;
+
   const positionId =
     source.position_id ??
-    source.id ??
-    (typeof positionValue === 'object'
-      ? positionValue?.id
+    (typeof positionValue === 'object' && positionValue !== null
+      ? positionValue.position_id ?? positionValue.id
       : null) ??
-    source.employee?.position_id;
+    source.employee?.position_id ??
+    (isPositionRecord ? source.id : null);
 
   const catalogLabel =
     resolvePositionLabelById(
@@ -437,7 +450,6 @@ export function resolveLocalizedPayrollEmployee(
     '';
 
   const position =
-    listRow?.position ||
     resolvePositionDisplayName(
       employee,
       {
@@ -446,8 +458,9 @@ export function resolveLocalizedPayrollEmployee(
       }
     ) ||
     (typeof employee.position === 'string'
-      ? employee.position
+      ? employee.position.trim()
       : '') ||
+    listRow?.position ||
     '';
 
   const activeValue =

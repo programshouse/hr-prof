@@ -339,6 +339,8 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
     '';
 
   const employeePosition = getDisplayValue(
+    payrollEmployee?.position ??
+    payrollEmployee?.position_name ??
     employee?.position ??
     employee?.position_name ??
     employeeDetailsData?.position ??
@@ -874,6 +876,13 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
     payrollPayload?.leave_balance_start_date ??
     '--';
 
+  const leaveBalanceEndDate =
+    data?.attendance_details?.leave_balance_end_date ??
+    payrollPayload?.attendance_details?.leave_balance_end_date ??
+    data?.leave_balance_end_date ??
+    payrollPayload?.leave_balance_end_date ??
+    '--';
+
   const totalLateDeduction =
     parseMoneyValue(
       deductions_breakdown?.late_deduction ??
@@ -1298,6 +1307,15 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
       sectionKey: 'overview',
     },
     {
+      label: t('salaries.salaryCalculationModal.items.leaveBalanceEndDate', {
+        defaultValue: 'Leave Balance End Date',
+      }),
+      value: leaveBalanceEndDate,
+      color: 'text-slate-900',
+      isText: true,
+      sectionKey: 'overview',
+    },
+    {
       label: t('salaries.salaryCalculationModal.items.annualIncreaseDate', {
         defaultValue: 'Annual Increase Date',
       }),
@@ -1305,6 +1323,13 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
       color: 'text-slate-900',
       isText: true,
       sectionKey: 'overview',
+    },
+    {
+      label: t('salaries.salaryCalculationModal.items.absentDaysWithoutRequest'),
+      value: attendance_details?.absent_days_without_request_or_rejected || 0,
+      color: 'text-slate-900',
+      unit: 'day',
+      sectionKey: 'absence',
     },
   ];
 
@@ -1347,13 +1372,6 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
       value:
         data?.deductions_breakdown?.absence_deduction ?? deductions_breakdown?.absence_deduction,
       color: 'text-red-500',
-      sectionKey: 'absence',
-    },
-    {
-      label: t('salaries.salaryCalculationModal.items.absentDaysWithoutRequest'),
-      value: attendance_details?.absent_days_without_request_or_rejected || 0,
-      color: 'text-red-600',
-      unit: 'day',
       sectionKey: 'absence',
     },
     {

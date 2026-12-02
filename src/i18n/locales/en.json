@@ -3870,6 +3870,7 @@
         "daysOffRemaining": "Days Off Remaining",
         "kpiPercentage": "KPI Percentage",
         "leaveBalanceStartDate": "Leave Balance Start Date",
+        "leaveBalanceEndDate": "Leave Balance End Date",
         "manualBonus": "Manual Bonus",
         "manualDeduction": "Manual Deduction",
         "requiredHours": "Required Hours",

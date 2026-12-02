@@ -3969,6 +3969,7 @@
         "daysOffRemaining": "أيام الإجازة المتبقية",
         "kpiPercentage": "نسبة مؤشر الأداء",
         "leaveBalanceStartDate": "تاريخ بداية رصيد الإجازات",
+        "leaveBalanceEndDate": "تاريخ نهاية رصيد الإجازات",
         "manualBonus": "مكافأة يدوية",
         "manualDeduction": "خصم يدوي",
         "requiredHours": "الساعات المطلوبة",
