@@ -42,23 +42,10 @@ export const useDepartmentStore = create((_set, _get) => ({
     }
   },
 
-  deleteDepartmentByName: async (name) => {
-    if (!name) return;
-
-    const departments = queryClient.getQueryData(['departments']) || [];
-
-    const target = departments.find((item) => {
-      if (!item) return false;
-      if (typeof item === 'string') return item === name;
-
-      const itemName = item.name_en ?? item.name ?? item.title ?? item.department_name;
-      return itemName === name;
-    });
-
-    if (!target?.id) return;
-
+  deleteDepartment: async (id) => {
+    if (!id) return;
     try {
-      await departmentApi.deleteDepartment(target.id);
+      await departmentApi.deleteDepartment(id);
       await queryClient.invalidateQueries({ queryKey: ['departments'] });
       toast.success('Department deleted successfully');
     } catch (err) {
@@ -66,5 +53,50 @@ export const useDepartmentStore = create((_set, _get) => ({
       toast.error(msg);
       throw err;
     }
+  },
+
+  deleteDepartmentByName: async (name) => {
+    if (!name) return;
+
+    if (typeof name === 'object' && name?.id) {
+      return useDepartmentStore.getState().deleteDepartment(name.id);
+    }
+
+    const extractList = (cached) => {
+      if (Array.isArray(cached)) return cached;
+      if (Array.isArray(cached?.data)) return cached.data;
+      if (Array.isArray(cached?.data?.data)) return cached.data.data;
+      if (Array.isArray(cached?.departments)) return cached.departments;
+      return [];
+    };
+
+    const departments = queryClient
+      .getQueriesData({ queryKey: ['departments'] })
+      .flatMap(([, cached]) => extractList(cached));
+
+    const target = departments.find((item) => {
+      if (!item) return false;
+      if (typeof item === 'string') return item === name;
+
+      return (
+        item.id === name ||
+        String(item.id) === String(name) ||
+        item.name_en === name ||
+        item.name_ar === name ||
+        item.name === name ||
+        item.title === name ||
+        item.department_name === name
+      );
+    });
+
+    if (!target?.id) {
+      if (typeof name === 'number' || (typeof name === 'string' && /^\d+$/.test(name))) {
+        return useDepartmentStore.getState().deleteDepartment(name);
+      }
+      toast.error('Department not found');
+      return;
+    }
+
+    return useDepartmentStore.getState().deleteDepartment(target.id);
   },
 }));

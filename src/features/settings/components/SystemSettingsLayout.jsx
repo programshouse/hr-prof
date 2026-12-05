@@ -5,6 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Plus, Search, ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
+import { queryClient } from '@/lib/react-query';
 
 import SystemSettingsHeader from './SystemSettingsHeader';
 import SystemSettingsTabs from './SystemSettingsTabs';
@@ -227,6 +228,7 @@ export default function SystemSettingsLayout() {
   const [branchQ, setBranchQ] = useState('');
   const [positionQ, setPositionQ] = useState('');
   const [shiftQ, setShiftQ] = useState('');
+  const [deletedShiftIds, setDeletedShiftIds] = useState(() => new Set());
   const [methodQ, setMethodQ] = useState('');
 
   const [branchModalOpen, setBranchModalOpen] = useState(false);
@@ -236,25 +238,26 @@ export default function SystemSettingsLayout() {
   const [salaryMethodEditTarget, setSalaryMethodEditTarget] = useState(null);
 
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleteItemTarget, setDeleteItemTarget] = useState(null);
   const [deleteItemName, setDeleteItemName] = useState('');
   const [deleteItemType, setDeleteItemType] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const { createDepartment, updateDepartment, deleteDepartmentByName } = useDepartmentStore();
+  const { createDepartment, updateDepartment, deleteDepartment, deleteDepartmentByName } = useDepartmentStore();
   const { data: departmentItems = [] } = useAllDepartments();
 
   // CHANGED: updateBranch (by id) instead of updateBranchByName
-  const { createBranch, updateBranch, deleteBranchByName } = useBranchStore();
+  const { createBranch, updateBranch, deleteBranch, deleteBranchByName } = useBranchStore();
   const { data: branchItems = [] } = useAllBranches();
 
-  const { createPosition, updatePosition, deletePositionByName } = usePositionStore();
+  const { createPosition, updatePosition, deletePosition, deletePositionByName } = usePositionStore();
   const { data: positionItems = [] } = useAllPositions();
 
-  const { createSalaryMethod, updateSalaryMethodByName, deleteSalaryMethodByName } =
+  const { createSalaryMethod, updateSalaryMethod, deleteSalaryMethod, deleteSalaryMethodByName } =
     useSalaryMethodStore();
   const { data: salaryMethodItems = [] } = useAllSalaryMethods();
 
-  const { createShift, updateShift, deleteShiftByName } = useShiftStore();
+  const { createShift, updateShift, deleteShift, deleteShiftByName } = useShiftStore();
   const { data: shiftItems = [] } = useAllShifts();
 
   const tabs = useMemo(
@@ -284,8 +287,8 @@ export default function SystemSettingsLayout() {
   );
 
   const shiftsList = useMemo(
-    () => (shiftItems || []).filter((it) => getCanonicalName(it)),
-    [shiftItems]
+    () => (shiftItems || []).filter((it) => getCanonicalName(it) && !deletedShiftIds.has(String(it.id))),
+    [shiftItems, deletedShiftIds]
   );
 
   const salaryMethodsList = useMemo(() => {
@@ -293,7 +296,15 @@ export default function SystemSettingsLayout() {
     return items.filter((it) => getCanonicalName(it));
   }, [salaryMethodItems]);
 
-  const askDelete = (name, type) => {
+  const askDelete = (itemOrName, type) => {
+    const isObj = typeof itemOrName === 'object' && itemOrName !== null;
+    const target = isObj ? itemOrName : null;
+    const name = isObj
+      ? getLocalizedName(itemOrName, isRTL, { preferTitle: type === 'position' }) ||
+        getCanonicalName(itemOrName, { preferTitle: type === 'position' })
+      : itemOrName;
+
+    setDeleteItemTarget(target);
     setDeleteItemName(name);
     setDeleteItemType(type);
     setDeleteDialogOpen(true);
@@ -384,7 +395,7 @@ export default function SystemSettingsLayout() {
       if (!salaryMethodEditTarget) {
         await createSalaryMethod(payload);
       } else {
-        await updateSalaryMethodByName(salaryMethodEditTarget.name_en, payload);
+        await updateSalaryMethod(salaryMethodEditTarget.id, payload);
       }
 
       setSalaryMethodModalOpen(false);
@@ -621,23 +632,55 @@ export default function SystemSettingsLayout() {
     try {
       switch (deleteItemType) {
         case 'department':
-          await deleteDepartmentByName(deleteItemName);
+          if (deleteItemTarget?.id) {
+            await deleteDepartment(deleteItemTarget.id);
+          } else {
+            await deleteDepartmentByName(deleteItemName);
+          }
           break;
 
         case 'branch':
-          await deleteBranchByName(deleteItemName);
+          if (deleteItemTarget?.id) {
+            await deleteBranch(deleteItemTarget.id);
+          } else {
+            await deleteBranchByName(deleteItemName);
+          }
           break;
 
         case 'position':
-          await deletePositionByName(deleteItemName);
+          if (deleteItemTarget?.id) {
+            await deletePosition(deleteItemTarget.id, {
+              department_id: deleteItemTarget.department_id,
+            });
+          } else {
+            await deletePositionByName(deleteItemName);
+          }
           break;
 
         case 'salaryMethod':
-          await deleteSalaryMethodByName(deleteItemName);
+          if (deleteItemTarget?.id) {
+            await deleteSalaryMethod(deleteItemTarget.id);
+          } else {
+            await deleteSalaryMethodByName(deleteItemName);
+          }
           break;
 
         case 'shift':
-          await deleteShiftByName(deleteItemName);
+          if (deleteItemTarget?.id) {
+            await deleteShift(deleteItemTarget.id);
+            const id = String(deleteItemTarget.id);
+            setDeletedShiftIds((previous) => new Set([...previous, id]));
+            const stale = queryClient.getQueriesData({ queryKey: ['shifts'] })
+              .some(([, items]) => Array.isArray(items) && items.some((item) => String(item.id) === id));
+            await queryClient.cancelQueries({ queryKey: ['shifts'] });
+            queryClient.setQueriesData({ queryKey: ['shifts'] }, (items) =>
+              Array.isArray(items) ? items.filter((item) => String(item.id) !== id) : items);
+            if (stale) toast.warning(isRTL
+              ? 'تم الحذف، لكن الخادم ما زال يعيد الشيفت المحذوف. يرجى مراجعة API.'
+              : 'Deleted, but the server still returns this shift. Please check the API.');
+          } else {
+            await deleteShiftByName(deleteItemName);
+          }
           break;
 
         default:
@@ -645,6 +688,7 @@ export default function SystemSettingsLayout() {
       }
 
       setDeleteDialogOpen(false);
+      setDeleteItemTarget(null);
     } catch (error) {
       console.error(error);
       toast.error(t('settings.errors.couldNotDeleteItem'));
@@ -684,7 +728,7 @@ export default function SystemSettingsLayout() {
               onQueryChange={setDeptQ}
               onAdd={() => openAddEntity('department', t('settings.sections.department'))}
               onEdit={(item) => openEditEntity('department', t('settings.sections.department'), item)}
-              onDelete={(item) => askDelete(getCanonicalName(item), 'department')}
+              onDelete={(item) => askDelete(item, 'department')}
               t={t}
               isRTL={isRTL}
             />
@@ -699,7 +743,7 @@ export default function SystemSettingsLayout() {
               onQueryChange={setBranchQ}
               onAdd={openAddBranch}
               onEdit={openEditBranch}
-              onDelete={(branch) => askDelete(getCanonicalName(branch), 'branch')}
+              onDelete={(branch) => askDelete(branch, 'branch')}
               t={t}
               isRTL={isRTL}
             />
@@ -714,7 +758,7 @@ export default function SystemSettingsLayout() {
               onQueryChange={setPositionQ}
               onAdd={openAddPositionModal}
               onEdit={openEditPositionModal}
-              onDelete={(item) => askDelete(getCanonicalName(item, { preferTitle: true }), 'position')}
+              onDelete={(item) => askDelete(item, 'position')}
               t={t}
               isRTL={isRTL}
             />
@@ -732,7 +776,7 @@ export default function SystemSettingsLayout() {
                 onQueryChange={setShiftQ}
                 onAdd={openAddShift}
                 onEdit={openEditShift}
-                onDelete={(item) => askDelete(getCanonicalName(item), 'shift')}
+                onDelete={(item) => askDelete(item, 'shift')}
                 t={t}
                 isRTL={isRTL}
               />
@@ -749,7 +793,7 @@ export default function SystemSettingsLayout() {
                 onQueryChange={setMethodQ}
                 onAdd={openAddSalaryMethod}
                 onEdit={openEditSalaryMethod}
-                onDelete={(method) => askDelete(getCanonicalName(method), 'salaryMethod')}
+                onDelete={(method) => askDelete(method, 'salaryMethod')}
                 t={t}
                 isRTL={isRTL}
               />

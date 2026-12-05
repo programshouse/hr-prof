@@ -69,9 +69,9 @@ export default function TasksPage() {
   const handleTaskSubmit = async (taskData) => {
     if (selectedTask) {
       // Update existing task
-      await updateTaskMutation.mutateAsync({ 
-        id: selectedTask.id, 
-        payload: taskData 
+      await updateTaskMutation.mutateAsync({
+        id: selectedTask.id,
+        payload: taskData
       });
       setTaskModalOpen(false);
       setSelectedTask(null);
@@ -117,16 +117,16 @@ export default function TasksPage() {
         />
 
         <div className="flex shrink-0 items-center gap-2">
-        <ProfSyncButton type="tasks" year={syncDate.getFullYear()} month={syncDate.getMonth() + 1} onBusyChange={setSyncBusy} disabled={taskModalOpen || deleteModalOpen} />
-        <Button
-          disabled={syncBusy}
-          onClick={handleCreateTask}
-          variant="outline"
+          <ProfSyncButton type="tasks" year={syncDate.getFullYear()} month={syncDate.getMonth() + 1} onBusyChange={setSyncBusy} disabled={taskModalOpen || deleteModalOpen} />
+          <Button
+            disabled={syncBusy}
+            onClick={handleCreateTask}
+            variant="outline"
 
-        >
-          <Plus className="mr-2 h-4 w-4" />
-          {t('tasks.addNew')}
-        </Button>
+          >
+            <Plus className="mr-2 h-4 w-4" />
+            {t('tasks.addNew')}
+          </Button>
         </div>
       </div>
 
@@ -142,8 +142,8 @@ export default function TasksPage() {
 
       <TasksTable tasks={filteredTasks} onEdit={handleEditTask} onDelete={handleDeleteTask} />
 
- 
-      
+
+
       <Pagination
         currentPage={currentPage}
         totalPages={

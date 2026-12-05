@@ -2833,15 +2833,14 @@
       "pending": "قيد الانتظار"
     },
     "headers": {
-      "id": "كود الموظف",
+      "id": "الكود",
       "employee": "الموظف",
       "date": "التاريخ",
       "from": "من",
       "to": "إلى",
       "type": "النوع",
       "status": "الحالة",
-      "managerStatus": "حالة المدير",
-      "action": "الإجراءات"
+      "action": "الإجراء"
     },
     "modal": {
       "addHolidayRequest": "إضافة طلب عطلة",
@@ -2922,16 +2921,6 @@
         "removingEmployee": "جاري الإزالة..."
       },
       "deleteButton": "حذف"
-    },
-    "headers": {
-      "id": "الكود",
-      "employee": "الموظف",
-      "date": "التاريخ",
-      "from": "من",
-      "to": "إلى",
-      "type": "النوع",
-      "status": "الحالة",
-      "action": "الإجراء"
     }
   },
   "totalHolidays": {
@@ -2980,7 +2969,13 @@
       "to": "إلى",
       "from": "من",
       "employee": "الموظف",
-      "id": "الكود"
+      "id": "الكود",
+      "trackerStatus": "حالة التراكر"
+    },
+    "trackerStatus": {
+      "used": "تم الاستخدام",
+      "notUsed": "لم يتم الاستخدام",
+      "unavailable": "غير متاح"
     }
   },
   "overtime": {
@@ -5656,36 +5651,36 @@
     }
   },
   "medicalWriterHours": {
-  "title": "مقارنة فرق ساعات الاطباء",
-  "threshold": "حد الفرق (%)",
-  "compare": "مقارنة",
-  "reset": "إعادة ضبط الفلاتر",
-  "search": "بحث بالاسم أو الكود",
-  "clear": "مسح البحث",
-  "allPositions": "كل الوظائف",
-  "allDirections": "كل الاتجاهات",
-  "entries": "عرض السجلات",
-  "error": "تعذر تحميل تقرير المقارنة",
-  "retry": "إعادة المحاولة",
-  "empty": "لا توجد سجلات مطابقة",
-  "showing": "عرض {{from}} إلى {{to}} من {{total}} سجل",
-  "directions": {
-    "prof_more": "ساعات بروف أكثر",
-    "hr_more": "ساعات الموارد البشرية أكثر",
-    "equal": "متساوية"
-  },
-  "columns": {
-    "employee_id": "المعرف",
-    "employee_code": "كود الموظف",
-    "employee_name": "اسم الموظف",
-    "position": "الوظيفة",
-    "prof_hours": "ساعات بروف",
-    "hr_fingerprint_hours": "ساعات البصمة",
-    "difference_hours": "فرق الساعات",
-    "difference_percent": "نسبة الفرق (%)",
-    "direction": "الاتجاه",
-    "prof_sessions": "جلسات بروف",
-    "hr_verified_days": "الأيام المؤكدة"
+    "title": "مقارنة فرق ساعات الاطباء",
+    "threshold": "حد الفرق (%)",
+    "compare": "مقارنة",
+    "reset": "إعادة ضبط الفلاتر",
+    "search": "بحث بالاسم أو الكود",
+    "clear": "مسح البحث",
+    "allPositions": "كل الوظائف",
+    "allDirections": "كل الاتجاهات",
+    "entries": "عرض السجلات",
+    "error": "تعذر تحميل تقرير المقارنة",
+    "retry": "إعادة المحاولة",
+    "empty": "لا توجد سجلات مطابقة",
+    "showing": "عرض {{from}} إلى {{to}} من {{total}} سجل",
+    "directions": {
+      "prof_more": "ساعات بروف أكثر",
+      "hr_more": "ساعات الموارد البشرية أكثر",
+      "equal": "متساوية"
+    },
+    "columns": {
+      "employee_id": "المعرف",
+      "employee_code": "كود الموظف",
+      "employee_name": "اسم الموظف",
+      "position": "الوظيفة",
+      "prof_hours": "ساعات بروف",
+      "hr_fingerprint_hours": "ساعات البصمة",
+      "difference_hours": "فرق الساعات",
+      "difference_percent": "نسبة الفرق (%)",
+      "direction": "الاتجاه",
+      "prof_sessions": "جلسات بروف",
+      "hr_verified_days": "الأيام المؤكدة"
+    }
   }
-}
 }

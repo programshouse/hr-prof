@@ -71,17 +71,16 @@ export default function NotificationBell() {
   const [open, setOpen] = useState(false);
   const [pendingId, setPendingId] = useState(null);
 
-  const { user, permissions, role } = useAuthStore();
+  const { user, permissions, role, authSource } = useAuthStore();
   const isSuperAdmin = toBooleanFlag(user?.is_super_admin);
-  const isEmployeeRole = role === 'employee';
+  const isEmployeeRole = role === 'employee' || authSource === 'employee-login';
   const canViewNotifications =
-    isEmployeeRole ||
-    isSuperAdmin ||
+    !isEmployeeRole && (isSuperAdmin ||
     hasItemPermission(
       ['notifications.*', 'notifications.index'],
       permissions,
       isSuperAdmin
-    );
+    ));
 
   const isRTL = i18n.language === 'ar';
 

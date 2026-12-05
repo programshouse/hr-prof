@@ -44,27 +44,10 @@ export const usePositionStore = create((_set, _get) => ({
     }
   },
 
-  deletePositionByName: async (name) => {
-    if (!name) return;
-
-    const positions = queryClient.getQueryData(['positions']) || [];
-    const target = positions.find((item) => {
-      if (!item) return false;
-      if (typeof item === 'string') return item === name;
-      const itemName = item.title_en ?? item.title ?? item.name_en ?? item.position_name;
-      return itemName === name;
-    });
-
-    if (!target || !target.id) {
-      return;
-    }
-
-    const payload = {
-      department_id: target.department_id,
-    };
-
+  deletePosition: async (id, payload) => {
+    if (!id) return;
     try {
-      await positionApi.deletePosition(target.id, payload);
+      await positionApi.deletePosition(id, payload);
       await queryClient.invalidateQueries({ queryKey: ['positions'] });
       toast.success('Position deleted successfully');
     } catch (err) {
@@ -72,5 +55,55 @@ export const usePositionStore = create((_set, _get) => ({
       toast.error(msg);
       throw err;
     }
+  },
+
+  deletePositionByName: async (name) => {
+    if (!name) return;
+
+    if (typeof name === 'object' && name?.id) {
+      return usePositionStore.getState().deletePosition(name.id, { department_id: name.department_id });
+    }
+
+    const extractList = (cached) => {
+      if (Array.isArray(cached)) return cached;
+      if (Array.isArray(cached?.data)) return cached.data;
+      if (Array.isArray(cached?.data?.data)) return cached.data.data;
+      if (Array.isArray(cached?.positions)) return cached.positions;
+      return [];
+    };
+
+    const positions = queryClient
+      .getQueriesData({ queryKey: ['positions'] })
+      .flatMap(([, cached]) => extractList(cached));
+
+    const target = positions.find((item) => {
+      if (!item) return false;
+      if (typeof item === 'string') return item === name;
+      return (
+        item.id === name ||
+        String(item.id) === String(name) ||
+        item.title_en === name ||
+        item.title_ar === name ||
+        item.title === name ||
+        item.name_en === name ||
+        item.name_ar === name ||
+        item.name === name ||
+        item.position_name === name
+      );
+    });
+
+    if (!target || !target.id) {
+      if (typeof name === 'number' || (typeof name === 'string' && /^\d+$/.test(name))) {
+        return usePositionStore.getState().deletePosition(name);
+      }
+      toast.error('Position not found');
+      return;
+    }
+
+    const payload = {
+      department_id: target.department_id,
+    };
+
+    return usePositionStore.getState().deletePosition(target.id, payload);
   },
 }));

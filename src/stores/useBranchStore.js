@@ -87,18 +87,10 @@ export const useBranchStore = create((_set, _get) => ({
     }
   },
  
-  deleteBranchByName: async (name) => {
-    if (!name) return;
- 
-    const target = getCachedBranches().find((item) => getBranchName(item) === name);
- 
-    if (!target || !target.id) {
-      toast.error('Branch not found');
-      return;
-    }
- 
+  deleteBranch: async (id) => {
+    if (!id) return;
     try {
-      await branchApi.deleteBranch(target.id);
+      await branchApi.deleteBranch(id);
       await queryClient.invalidateQueries({ queryKey: ['branches'] });
       toast.success('Branch deleted successfully');
     } catch (err) {
@@ -106,5 +98,37 @@ export const useBranchStore = create((_set, _get) => ({
       toast.error(msg);
       throw err;
     }
+  },
+
+  deleteBranchByName: async (name) => {
+    if (!name) return;
+
+    if (typeof name === 'object' && name?.id) {
+      return useBranchStore.getState().deleteBranch(name.id);
+    }
+
+    const branches = getCachedBranches();
+    const target = branches.find((item) => {
+      if (!item) return false;
+      if (typeof item === 'string') return item === name;
+      return (
+        item.id === name ||
+        String(item.id) === String(name) ||
+        getBranchName(item) === name ||
+        item.name_ar === name ||
+        item.name === name ||
+        item.title === name
+      );
+    });
+
+    if (!target || !target.id) {
+      if (typeof name === 'number' || (typeof name === 'string' && /^\d+$/.test(name))) {
+        return useBranchStore.getState().deleteBranch(name);
+      }
+      toast.error('Branch not found');
+      return;
+    }
+
+    return useBranchStore.getState().deleteBranch(target.id);
   },
 }));

@@ -1,3 +1,4 @@
+import { useAuthStore } from '@/services/auth/auth.store';
 import { useQuery } from '@tanstack/react-query';
 import { fetchAllNotifications } from '../api/fetchAllNotifications';
 import { notificationKeys } from '../api/notifications.keys';
@@ -10,12 +11,16 @@ const DEFAULT_PARAMS = {
 };
 
 export function useNotificationsQuery(params = DEFAULT_PARAMS, options = {}) {
+  const isEmployeeLogin = useAuthStore(
+    (state) => state.role === 'employee' || state.authSource === 'employee-login'
+  );
   const queryParams = { ...DEFAULT_PARAMS, ...params };
 
   return useQuery({
     queryKey: notificationKeys.list(queryParams),
-    queryFn: async () => {
-      const { rows, meta } = await fetchAllNotifications(queryParams);
+    queryFn: async ({ signal }) => {
+      if (isEmployeeLogin) return { rows: [], meta: {}, unreadCount: 0 };
+      const { rows, meta } = await fetchAllNotifications(queryParams, signal);
 
       return {
         rows,
@@ -23,9 +28,10 @@ export function useNotificationsQuery(params = DEFAULT_PARAMS, options = {}) {
         unreadCount: countUnreadNotifications(rows),
       };
     },
-    refetchInterval: 60_000,
-    refetchOnWindowFocus: true,
     staleTime: 0,
     ...options,
+    enabled: !isEmployeeLogin && (options.enabled ?? true),
+    refetchInterval: isEmployeeLogin ? false : (options.refetchInterval ?? 60_000),
+    refetchOnWindowFocus: !isEmployeeLogin && (options.refetchOnWindowFocus ?? true),
   });
 }

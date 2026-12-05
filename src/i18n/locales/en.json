@@ -2743,7 +2743,6 @@
       "to": "To",
       "type": "Type",
       "status": "Status",
-      "managerStatus": "Manager Status",
       "action": "Action"
     },
     "modal": {
@@ -2825,16 +2824,6 @@
         "removingEmployee": "Removing..."
       },
       "deleteButton": "Delete"
-    },
-    "headers": {
-      "id": "ID",
-      "employee": "Employee",
-      "date": "Date",
-      "from": "From",
-      "to": "To",
-      "type": "Type",
-      "status": "Status",
-      "action": "Action"
     }
   },
   "totalHolidays": {
@@ -2883,7 +2872,13 @@
       "to": "To",
       "from": "From",
       "employee": "Employee",
-      "id": "ID"
+      "id": "ID",
+      "trackerStatus": "Tracker Status"
+    },
+    "trackerStatus": {
+      "used": "Used",
+      "notUsed": "Not Used",
+      "unavailable": "Unavailable"
     }
   },
   "overtime": {
@@ -4151,21 +4146,6 @@
     "noSalariesToExport": "No salaries available to export.",
     "selectSalariesToExport": "Select salaries to export.",
     "selectionEnabled": "Salary selection enabled.",
-    "publishMonth": "Publish Month",
-    "publishMonthTitle": "Publish Month Payroll",
-    "publishDialogDescription": "Publish salaries for {{month}}. Select the day, department/company, and exclude employees if needed.",
-    "publishDay": "Publish Day",
-    "publishChooseDay": "Choose Day",
-    "publishDepartment": "Department (Company)",
-    "allDepartmentsAndCompanies": "All Departments / All Companies",
-    "exceptEmployees": "Except Employees",
-    "exceptEmployeesPlaceholder": "Select employees to exclude...",
-    "exceptEmployeesSearch": "Search employees to exclude...",
-    "publishMonthWarning": "After publishing, salaries for this period will become visible to employees.",
-    "publishMonthLockNote": "Note: The month must be locked first using the Lock button before publishing.",
-    "monthNotLockedWarning": "Month record not found. Please lock the month first using the Lock button before publishing.",
-    "noEmployeesMatchPublishCriteria": "No employees match the selected publish criteria (they may already be published, or check the publish day and department).",
-    "confirmPublish": "Confirm & Publish",
     "lockMonth": "Lock",
     "lockMonthTitle": "Lock Month",
     "lockMonthConfirm": "Are you sure you want to lock {{month}}?",
@@ -5527,36 +5507,36 @@
     }
   },
   "medicalWriterHours": {
-  "title": "Medical Writer Hours Comparison",
-  "threshold": "Difference Threshold (%)",
-  "compare": "Compare",
-  "reset": "Reset Filters",
-  "search": "Search by name or code",
-  "clear": "Clear search",
-  "allPositions": "All Positions",
-  "allDirections": "All Directions",
-  "entries": "Show Entries",
-  "error": "Could not load comparison report.",
-  "retry": "Retry",
-  "empty": "No matching records",
-  "showing": "Showing {{from}} to {{to}} of {{total}} entries",
-  "directions": {
-    "prof_more": "PROF More",
-    "hr_more": "HR More",
-    "equal": "Equal"
-  },
-  "columns": {
-    "employee_id": "ID",
-    "employee_code": "Employee Code",
-    "employee_name": "Employee Name",
-    "position": "Position",
-    "prof_hours": "PROF Hours",
-    "hr_fingerprint_hours": "HR Fingerprint Hours",
-    "difference_hours": "Difference Hours",
-    "difference_percent": "Difference (%)",
-    "direction": "Direction",
-    "prof_sessions": "PROF Sessions",
-    "hr_verified_days": "HR Verified Days"
+    "title": "Medical Writer Hours Comparison",
+    "threshold": "Difference Threshold (%)",
+    "compare": "Compare",
+    "reset": "Reset Filters",
+    "search": "Search by name or code",
+    "clear": "Clear search",
+    "allPositions": "All Positions",
+    "allDirections": "All Directions",
+    "entries": "Show Entries",
+    "error": "Could not load comparison report.",
+    "retry": "Retry",
+    "empty": "No matching records",
+    "showing": "Showing {{from}} to {{to}} of {{total}} entries",
+    "directions": {
+      "prof_more": "PROF More",
+      "hr_more": "HR More",
+      "equal": "Equal"
+    },
+    "columns": {
+      "employee_id": "ID",
+      "employee_code": "Employee Code",
+      "employee_name": "Employee Name",
+      "position": "Position",
+      "prof_hours": "PROF Hours",
+      "hr_fingerprint_hours": "HR Fingerprint Hours",
+      "difference_hours": "Difference Hours",
+      "difference_percent": "Difference (%)",
+      "direction": "Direction",
+      "prof_sessions": "PROF Sessions",
+      "hr_verified_days": "HR Verified Days"
+    }
   }
-}
 }

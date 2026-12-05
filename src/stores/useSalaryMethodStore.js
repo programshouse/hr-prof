@@ -22,6 +22,13 @@ export const useSalaryMethodStore = create((_set, _get) => ({
     }
   },
 
+  updateSalaryMethod: async (id, payload) => {
+    if (id == null) throw new Error('Missing payment method ID');
+    await salaryMethodApi.updateSalaryMethod(id, payload);
+    await queryClient.invalidateQueries({ queryKey: ['salary-methods'] });
+    toast.success('Salary method updated successfully');
+  },
+
   updateSalaryMethodByName: async (oldName, payload) => {
     if (!oldName || !payload?.name_en || !payload?.name_ar) return;
 
@@ -57,30 +64,10 @@ export const useSalaryMethodStore = create((_set, _get) => ({
     }
   },
 
-  // Delete salary method identified by its name
-  deleteSalaryMethodByName: async (name) => {
-    if (!name) return;
-
-    const salaryMethods = queryClient.getQueryData(['salary-methods']) || [];
-
-    const target = salaryMethods.find((item) => {
-      if (!item) return false;
-
-      return (
-        item.name_en === name ||
-        item.name_ar === name ||
-        item.name === name
-      );
-    });
-
-    if (!target?.id) {
-      toast.error('Salary method not found');
-      return;
-    }
-
+  deleteSalaryMethod: async (id) => {
+    if (!id) return;
     try {
-      await salaryMethodApi.deleteSalaryMethod(target.id);
-
+      await salaryMethodApi.deleteSalaryMethod(id);
       await queryClient.invalidateQueries({ queryKey: ['salary-methods'] });
       toast.success('Salary method deleted successfully');
     } catch (err) {
@@ -88,5 +75,38 @@ export const useSalaryMethodStore = create((_set, _get) => ({
       toast.error(msg);
       throw err;
     }
+  },
+
+  // Delete salary method identified by its name
+  deleteSalaryMethodByName: async (name) => {
+    if (!name) return;
+
+    if (typeof name === 'object' && name?.id) {
+      return useSalaryMethodStore.getState().deleteSalaryMethod(name.id);
+    }
+
+    const salaryMethods = queryClient.getQueryData(['salary-methods']) || [];
+
+    const target = salaryMethods.find((item) => {
+      if (!item) return false;
+
+      return (
+        item.id === name ||
+        String(item.id) === String(name) ||
+        item.name_en === name ||
+        item.name_ar === name ||
+        item.name === name
+      );
+    });
+
+    if (!target?.id) {
+      if (typeof name === 'number' || (typeof name === 'string' && /^\d+$/.test(name))) {
+        return useSalaryMethodStore.getState().deleteSalaryMethod(name);
+      }
+      toast.error('Salary method not found');
+      return;
+    }
+
+    return useSalaryMethodStore.getState().deleteSalaryMethod(target.id);
   },
 }));

@@ -7,7 +7,7 @@ import {
 const DEFAULT_PAGE_SIZE = 20;
 const MAX_PAGES = 50;
 
-export async function fetchAllNotifications(params = {}) {
+export async function fetchAllNotifications(params = {}, signal) {
   const requestedPageSize = params.per_page ?? params.limit ?? DEFAULT_PAGE_SIZE;
   let page = params.page ?? 1;
 
@@ -20,7 +20,7 @@ export async function fetchAllNotifications(params = {}) {
       audience: params.audience ?? 'system',
       page,
       per_page: requestedPageSize,
-    });
+    }, signal);
 
     const { rows, meta } = normalizeNotificationsResponse(response);
     lastMeta = meta;

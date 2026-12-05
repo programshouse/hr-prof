@@ -10,6 +10,13 @@ const axiosClient = axios.create({
 // Request interceptor
 axiosClient.interceptors.request.use(
   (config) => {
+    const { role, authSource } = useAuthStore.getState();
+    const isEmployeeLogin = role === 'employee' || authSource === 'employee-login';
+    const requestPath = String(config.url || '').split(/[?#]/)[0];
+    if (isEmployeeLogin && /(?:^|\/)notifications(?:\/|$)/.test(requestPath)) {
+      return Promise.reject(new axios.CanceledError('Notifications disabled for employee login'));
+    }
+
     const token = localStorage.getItem('accessToken');
 
     if (token) {

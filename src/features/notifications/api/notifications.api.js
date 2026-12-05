@@ -1,8 +1,8 @@
 import axiosClient from '@/services/http/axiosClient';
 
 export const notificationsApi = {
-  getNotifications: async (params = {}) => {
-    const response = await axiosClient.get('/notifications', { params });
+  getNotifications: async (params = {}, signal) => {
+    const response = await axiosClient.get('/notifications', { params, signal });
     return response.data;
   },
 

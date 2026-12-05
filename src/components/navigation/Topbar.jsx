@@ -76,7 +76,8 @@ const SEGMENT_OVERRIDES = {
 export function Topbar() {
   const { t, i18n } = useTranslation();
 
-  const { clearAuth } = useAuthStore();
+  const { clearAuth, role, authSource } = useAuthStore();
+  const isEmployeeLogin = role === 'employee' || authSource === 'employee-login';
   const { fetchEmployee } = useEmployeeStore();
 
   const breadcrumbNames = useBreadcrumbStore((state) => state.names);
@@ -239,7 +240,7 @@ export function Topbar() {
       {/* Right Side */}
       <div className="flex w-full gap-3 sm:w-auto sm:items-center">
         <LanguageSwitcher />
-        <NotificationBell />
+        {!isEmployeeLogin && <NotificationBell />}
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

@@ -136,9 +136,7 @@ export default function RemotelyTable({ data = [], loading, onEdit }) {
             'Unknown Employee'
           );
 
-          // #region debug-point A:remote-render-inputs
-          (()=>fetch("http://127.0.0.1:7777/event",{method:"POST",body:JSON.stringify({sessionId:"remote-department-render",runId:"pre",hypothesisId:"A",location:"RemotelyTable.jsx:employee-cell",msg:"[DEBUG] remote render values",data:{departmentValueType:typeof departmentValue,departmentValue:departmentValue&&typeof departmentValue==="object"?{id:departmentValue.id??null,name:departmentValue.name??null,keys:Object.keys(departmentValue).slice(0,5)}:departmentValue,department:department&&typeof department==="object"?{id:department.id??null,name:department.name??department.name_en??department.name_ar??null,keys:Object.keys(department).slice(0,5)}:department,empDepartment:emp?.department&&typeof emp.department==="object"?{id:emp.department.id??null,name:emp.department.name??emp.department.name_en??emp.department.name_ar??null,keys:Object.keys(emp.department).slice(0,5)}:emp?.department,rowDepartment:row.original.department&&typeof row.original.department==="object"?{id:row.original.department.id??null,name:row.original.department.name??row.original.department.name_en??row.original.department.name_ar??null,keys:Object.keys(row.original.department).slice(0,5)}:row.original.department,deptNameType:typeof deptName,deptName:deptName&&typeof deptName==="object"?{id:deptName.id??null,name:deptName.name??null,keys:Object.keys(deptName).slice(0,5)}:deptName,fullNameType:typeof emp?.full_name,fullName:emp?.full_name&&typeof emp.full_name==="object"?{id:emp.full_name.id??null,name:emp.full_name.name??null,keys:Object.keys(emp.full_name).slice(0,5)}:emp?.full_name},ts:Date.now()})}).catch(()=>{}))();
-          // #endregion
+
 
           return (
             <div className="flex items-center gap-3">
@@ -179,6 +177,31 @@ export default function RemotelyTable({ data = [], loading, onEdit }) {
               className={`inline-flex min-w-24 justify-center rounded-md px-2 py-1 text-xs font-medium md:rounded-lg md:px-3 md:py-1.5 md:text-sm ${colorClass}`}
             >
               {translateRequestStatus(t, status)}
+            </span>
+          );
+        },
+      },
+      {
+        id: 'trackerStatus',
+        header: t('remotely.headers.trackerStatus'),
+        cell: ({ row }) => {
+          const tracker = row.original.tracker;
+          const status = tracker?.status;
+          const key = !tracker || status === 'unavailable'
+            ? 'unavailable'
+            : status === 'used' || tracker.is_used === true
+              ? 'used'
+              : status === 'not_used' || tracker.is_used === false
+                ? 'notUsed'
+                : 'unavailable';
+          const colors = {
+            used: 'bg-emerald-100 text-emerald-700',
+            notUsed: 'bg-red-100 text-red-700',
+            unavailable: 'bg-gray-100 text-gray-600',
+          };
+          return (
+            <span className={`inline-flex whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium ${colors[key]}`}>
+              {t(`remotely.trackerStatus.${key}`)}
             </span>
           );
         },
@@ -247,7 +270,7 @@ export default function RemotelyTable({ data = [], loading, onEdit }) {
                     <Skeleton className="h-4 w-24" />
                   </div>
                 </TableCell>
-                {Array.from({ length: 3 }).map((_, idx) => (
+                {Array.from({ length: 4 }).map((_, idx) => (
                   <TableCell key={idx}>
                     <Skeleton className="h-4 w-16" />
                   </TableCell>
