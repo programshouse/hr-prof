@@ -50,6 +50,7 @@ export function PayrollHeader({
   onPrint,
   onUpdate,
   employeeNav,
+  salarySections,
 }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -297,6 +298,7 @@ export function PayrollHeader({
           onPrevious: () => navigateInModal('previous'),
           onNext: () => navigateInModal('next'),
         } : null}
+        salarySections={salarySections}
         data={payrollData}
         onUpdate={onUpdate}
       />

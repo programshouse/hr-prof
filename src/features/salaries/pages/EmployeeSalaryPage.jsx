@@ -767,41 +767,9 @@ export default function EmployeeSalaryPage() {
     );
   }
 
-  return (
-    <div className="space-y-6">
-      <PayrollHeader
-        employee={employee}
-        payrollData={localizedPayrollData}
-        date={date}
-        formatMonthDisplay={formatMonthDisplay}
-        onPdf={handlePdf}
-        onExcel={handleExcel}
-        onPrint={handlePrint}
-        onUpdate={refreshPayroll}
-        employeeNav={
-          isInSalaryList
-            ? {
-                index: (activeListPage - 1) * activeListPageSize + currentListIndex,
-                total: salaryListTotalCount,
-                canGoPrevious: canGoPreviousEmployee,
-                canGoNext: canGoNextEmployee,
-                onFirst: handleFirstEmployee,
-                onPrevious: handlePreviousEmployee,
-                onNext: handleNextEmployee,
-                onLast: handleLastEmployee,
-              }
-            : null
-        }
-      />
-
-      <PayrollSummaryCards header={header} />
-
-      <PayrollAbsenceAttendance
-        absence_attendance={absence_attendance}
-        attendance_details={attendance_details}
-      />
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+  const salarySections = {
+    overview: <PayrollSummaryCards header={header} />,
+    rewards: (
         <PayrollRewardsTable
           rewards={tables.rewards}
           onEdit={(r) => {
@@ -812,7 +780,8 @@ export default function EmployeeSalaryPage() {
             setRewardToDelete(r);
           }}
         />
-
+    ),
+    deductions: (
         <PayrollDeductionsTable
           deductions={combinedDeductions}
           employeeId={employeeId}
@@ -832,7 +801,8 @@ export default function EmployeeSalaryPage() {
             setPenaltyToDelete(p);
           }}
         />
-
+    ),
+    absence: (
         <PayrollAbsenceTable
           absence={tables.absence}
           onEdit={(h) => {
@@ -843,7 +813,8 @@ export default function EmployeeSalaryPage() {
             setHolidayToDelete(h);
           }}
         />
-
+    ),
+    kpi: (
         <PayrollKpiItemsTable
           kpi_items={tables.kpi_items}
           onEdit={(k) => {
@@ -854,7 +825,8 @@ export default function EmployeeSalaryPage() {
             setKpiToDelete(k);
           }}
         />
-
+    ),
+    commission: (
         <PayrollCommissionTable
           commission_rows={tables.commission_rows}
           onEdit={(c) => {
@@ -866,7 +838,8 @@ export default function EmployeeSalaryPage() {
             // TODO: Implement commission delete functionality
           }}
         />
-
+    ),
+    remote: (
         <PayrollRemoteRequestsTable
           remote_requests={tables.remote_requests || []}
           onEdit={(r) => {
@@ -877,7 +850,8 @@ export default function EmployeeSalaryPage() {
             setLeaveToDelete(r);
           }}
         />
-
+    ),
+    overtime: (
         <PayrollOvertimeRequestsTable
           overtime_requests={tables.overtime_requests || []}
           onEdit={(o) => {
@@ -888,7 +862,8 @@ export default function EmployeeSalaryPage() {
             setOvertimeToDelete(o);
           }}
         />
-
+    ),
+    approvedLeaves: (
         <PayrollApprovedLeavesTable
           approved_leaves={tables.approved_leaves || []}
           onEdit={(l) => {
@@ -899,18 +874,69 @@ export default function EmployeeSalaryPage() {
             setLeaveToDelete(l);
           }}
         />
-
+    ),
+    allowances: (
         <PayrollAllowancesTable
           allowances={tables.allowances || []}
           onEdit={handleAllowanceEdit}
           onDelete={handleAllowanceDelete}
         />
-
+    ),
+    freelanceTasks: (
         <PayrollFreelanceTasksTable
           freelance_tasks={payrollData?.data?.tables?.freelance_tasks || []}
           onEdit={handleTaskEdit}
           onDelete={handleTaskDelete}
         />
+    ),
+  };
+
+  return (
+    <div className="space-y-6">
+      <PayrollHeader
+        employee={employee}
+        payrollData={localizedPayrollData}
+        date={date}
+        formatMonthDisplay={formatMonthDisplay}
+        onPdf={handlePdf}
+        onExcel={handleExcel}
+        onPrint={handlePrint}
+        onUpdate={refreshPayroll}
+        salarySections={salarySections}
+        employeeNav={
+          isInSalaryList
+            ? {
+                index: (activeListPage - 1) * activeListPageSize + currentListIndex,
+                total: salaryListTotalCount,
+                canGoPrevious: canGoPreviousEmployee,
+                canGoNext: canGoNextEmployee,
+                onFirst: handleFirstEmployee,
+                onPrevious: handlePreviousEmployee,
+                onNext: handleNextEmployee,
+                onLast: handleLastEmployee,
+              }
+            : null
+        }
+      />
+
+      {salarySections.overview}
+
+      <PayrollAbsenceAttendance
+        absence_attendance={absence_attendance}
+        attendance_details={attendance_details}
+      />
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {salarySections.rewards}
+        {salarySections.deductions}
+        {salarySections.absence}
+        {salarySections.kpi}
+        {salarySections.commission}
+        {salarySections.remote}
+        {salarySections.overtime}
+        {salarySections.approvedLeaves}
+        {salarySections.allowances}
+        {salarySections.freelanceTasks}
       </div>
 
       {/* Modals */}

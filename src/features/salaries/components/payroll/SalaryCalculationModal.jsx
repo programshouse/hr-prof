@@ -101,7 +101,7 @@ const parseScheduleArray = (value) => {
   return [];
 };
 
-export default function SalaryCalculationModal({ open, onOpenChange, data: propData, onUpdate, employeeNav }) {
+export default function SalaryCalculationModal({ open, onOpenChange, data: propData, onUpdate, employeeNav, salarySections }) {
   const { t, i18n } = useTranslation();
   const isArabic = i18n.language === 'ar';
   const navigate = useNavigate();
@@ -113,6 +113,7 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
 
   const [openManualUpdate, setOpenManualUpdate] = useState(false);
   const [view, setView] = useState('summary');
+  const [activeSection, setActiveSection] = useState(null);
   const exportContentRef = useRef(null);
 
   const employeeId = data?.employee?.id;
@@ -224,8 +225,13 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
   useEffect(() => {
     if (!open) {
       setView('summary');
+      setActiveSection(null);
     }
   }, [open]);
+
+  useEffect(() => {
+    setActiveSection(null);
+  }, [employeeId, payrollYear, payrollMonth]);
 
   const parseMoneyValue = (value) => {
     if (value === null || value === undefined || value === '') {
@@ -1388,7 +1394,6 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
       label: t('salaries.salaryCalculationModal.items.totalDeductions'),
       value: header?.total_deductions ?? calculatedTotalDeductions,
       color: 'text-red-600',
-      sectionKey: 'deductions',
     },
   ];
 
@@ -1591,6 +1596,7 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
   };
 
   const findSalarySection = (sectionKey) => {
+    if (salarySections) return sectionKey === 'overview' ? null : salarySections[sectionKey] || null;
     const target = salarySectionTargets[sectionKey];
     if (!target) return null;
 
@@ -1672,6 +1678,11 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
 
   const handleGoToSection = (sectionKey) => {
     if (!sectionKey) return;
+
+    if (salarySections) {
+      if (sectionKey !== 'overview' && salarySections[sectionKey]) setActiveSection(sectionKey);
+      return;
+    }
 
     onOpenChange(false);
 
@@ -2254,6 +2265,23 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
             ) : (
               renderContent()
             )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={open && Boolean(activeSection && salarySections?.[activeSection])}
+        onOpenChange={(nextOpen) => { if (!nextOpen) setActiveSection(null); }}>
+        <DialogContent className="w-[95vw] sm:max-w-5xl max-h-[85vh] overflow-y-auto"
+          aria-describedby={undefined}>
+          <DialogHeader>
+            <DialogTitle>
+              {salarySectionTargets[activeSection]?.labels[isArabic
+                ? salarySectionTargets[activeSection].labels.findIndex((label) => /[\u0600-\u06FF]/.test(label))
+                : 0] || (isArabic ? 'تفاصيل الراتب' : 'Salary Details')}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="min-w-0 [&_.max-h-64]:max-h-none">
+            {salarySections?.[activeSection]}
           </div>
         </DialogContent>
       </Dialog>
