@@ -15,7 +15,7 @@ export default function TasksPage() {
   const { t } = useTranslation();
   const [syncBusy, setSyncBusy] = useState(false);
   const [filters, setFilters] = useState({});
-  const [pageSize, setPageSize] = useState('10');
+  const [pageSize, setPageSize] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
 
   const [taskModalOpen, setTaskModalOpen] = useState(false);
@@ -23,13 +23,15 @@ export default function TasksPage() {
   const [selectedTask, setSelectedTask] = useState(null);
 
   const syncDate = filters.from && !Number.isNaN(new Date(filters.from).getTime()) ? new Date(filters.from) : new Date();
+  const normalizedPageSize = Number(pageSize) || 10;
 
   // Update filters to include pagination
   const updatedFilters = useMemo(() => ({
     ...filters,
     page: currentPage,
-    per_page: parseInt(pageSize),
-  }), [filters, currentPage, pageSize]);
+    limit: normalizedPageSize,
+    per_page: normalizedPageSize,
+  }), [filters, currentPage, normalizedPageSize]);
 
   // Fetch tasks from API
   const { data: tasksData } = useFreelanceEmployeeTasks(updatedFilters);
@@ -95,7 +97,7 @@ export default function TasksPage() {
   };
 
   const handlePageSizeChange = (newPageSize) => {
-    setPageSize(newPageSize);
+    setPageSize(Number(newPageSize) || 10);
     setCurrentPage(1); // Reset to first page when page size changes
   };
 
@@ -129,11 +131,12 @@ export default function TasksPage() {
       </div>
 
       <div className="flex items-center gap-3">
-        <span className="text-base font-semibold text-slate-500">{t('tasks.showEntries')}</span>
+        <span className="shrink-0 whitespace-nowrap text-base font-semibold text-slate-500">
+          {t('tasks.showEntries')}
+        </span>
         <PageSizeSelect
-          value={parseInt(pageSize)}
+          value={normalizedPageSize}
           onChange={handlePageSizeChange}
-   
         />
       </div>
 
@@ -143,7 +146,14 @@ export default function TasksPage() {
       
       <Pagination
         currentPage={currentPage}
-        totalPages={tasksData?.meta?.last_page || 1}
+        totalPages={
+          tasksData?.meta?.last_page ||
+          tasksData?.meta?.pages ||
+          tasksData?.pagination?.last_page ||
+          tasksData?.pagination?.pages ||
+          tasksData?.last_page ||
+          1
+        }
         onPageChange={setCurrentPage}
       />
 

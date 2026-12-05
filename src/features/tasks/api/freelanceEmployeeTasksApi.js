@@ -2,7 +2,12 @@ import axiosClient from '@/services/http/axiosClient';
 
 export const freelanceEmployeeTasksApi = {
   getTasks: async (params = {}) => {
-    const { data } = await axiosClient.get('/freelance-employee-tasks', { params });
+    const pageSize = params.limit ?? params.per_page;
+    const mappedParams = {
+      ...params,
+      ...(pageSize != null ? { limit: pageSize, per_page: pageSize } : {}),
+    };
+    const { data } = await axiosClient.get('/freelance-employee-tasks', { params: mappedParams });
     return data;
   },
 
