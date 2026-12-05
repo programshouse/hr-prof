@@ -1,6 +1,6 @@
 // src/features/remotely/components/RemotelyTable.jsx
 import { useMemo, useState } from 'react';
-import { Pencil, Trash } from 'lucide-react';
+import { Pencil, Trash, Eye } from 'lucide-react';
 import { useReactTable, getCoreRowModel, flexRender } from '@tanstack/react-table';
 import {
   Table,
@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAllDepartments } from '@/shared/hooks/useAllDepartments';
+import TrackerReportModal from './TrackerReportModal';
 import DeleteRemotelyModal from './DeleteRemotelyModal';
 import { useTranslation } from 'react-i18next';
 import {
@@ -103,6 +104,8 @@ export default function RemotelyTable({ data = [], loading, onEdit }) {
 
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [remoteToDelete, setRemoteToDelete] = useState(null);
+
+  const [trackerRemote, setTrackerRemote] = useState(null);
 
   const columns = useMemo(
     () => [
@@ -200,9 +203,18 @@ export default function RemotelyTable({ data = [], loading, onEdit }) {
             unavailable: 'bg-gray-100 text-gray-600',
           };
           return (
-            <span className={`inline-flex whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium ${colors[key]}`}>
-              {t(`remotely.trackerStatus.${key}`)}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className={`inline-flex whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium ${colors[key]}`}>
+                {t(`remotely.trackerStatus.${key}`)}
+              </span>
+              <button type="button" disabled={row.original.id == null}
+                title={preferArabic ? 'عرض تقرير التراكر' : 'View tracker report'}
+                aria-label={preferArabic ? 'عرض تقرير التراكر' : 'View tracker report'}
+                onClick={() => setTrackerRemote(row.original)}
+                className="bg-tertiary text-primary flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-gray-200 disabled:opacity-50">
+                <Eye className="size-4" />
+              </button>
+            </div>
           );
         },
       },
@@ -302,6 +314,10 @@ export default function RemotelyTable({ data = [], loading, onEdit }) {
           )}
         </TableBody>
       </Table>
+
+      {trackerRemote && (
+        <TrackerReportModal remote={trackerRemote} onClose={() => setTrackerRemote(null)} />
+      )}
 
       {/*  Delete Confirmation Modal */}
       <DeleteRemotelyModal

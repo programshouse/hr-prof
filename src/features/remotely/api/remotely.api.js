@@ -12,6 +12,14 @@ export const remotelyApi = {
     return response.data;
   },
 
+  getTrackerReport: async (id, signal) => {
+    const response = await axiosClient.get(`/remotely/${id}/tracker-report`, { signal });
+    if (response.data?.status !== true || !response.data?.data) {
+      throw new Error('Tracker report unavailable');
+    }
+    return response.data.data;
+  },
+
   getRemotelySummary: async () => {
     const response = await axiosClient.get('/remotely-summary');
     return response.data;
