@@ -115,6 +115,31 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
   const [view, setView] = useState('summary');
   const [activeSection, setActiveSection] = useState(null);
   const exportContentRef = useRef(null);
+  const [summaryBounds, setSummaryBounds] = useState(null);
+
+  // Dialogs are portalled to the body, so use the actual dashboard content
+  // bounds rather than assuming a fixed sidebar width or direction.
+  useEffect(() => {
+    if (!open) return;
+    const main = document.querySelector('[data-dashboard-content]');
+    const updateBounds = () => {
+      if (!main || window.innerWidth < 640) {
+        setSummaryBounds(null);
+        return;
+      }
+      const { left, width } = main.getBoundingClientRect();
+setSummaryBounds({ left: left + width / 2, width: Math.min(1650, Math.max(0, width - 16)) });    };
+    updateBounds();
+    const observer = typeof ResizeObserver !== 'undefined' && main
+      ? new ResizeObserver(updateBounds)
+      : null;
+    observer?.observe(main);
+    window.addEventListener('resize', updateBounds);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', updateBounds);
+    };
+  }, [open]);
 
   const employeeId = data?.employee?.id;
   const payrollYear = data?.header?.year ?? data?.employee?.year;
@@ -1171,6 +1196,7 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
 
   const additionItems = [
     {
+      id: 'kpi',
       label: t('salaries.salaryCalculationModal.items.kpi', { defaultValue: 'KPI' }),
       value: `${kpiPercentageHuman} (${formatApiDisplayValue(kpi?.payout ?? data?.kpi_payout ?? header?.kpi_payout ?? kpiPayout)})`,
       color: 'text-emerald-600',
@@ -1178,6 +1204,7 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
       sectionKey: 'kpi',
     },
     {
+      id: 'manualBonus',
       label: t('salaries.salaryCalculationModal.items.manualBonus', {
         defaultValue: 'Manual Bonus',
       }),
@@ -1186,18 +1213,21 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
       sectionKey: 'overview',
     },
     {
+      id: 'overtime',
       label: t('salaries.salaryCalculationModal.items.overtime'),
       value: data?.additions_breakdown?.overtime_payout ?? additions_breakdown?.overtime_payout,
       color: 'text-emerald-600',
       sectionKey: 'overtime',
     },
     {
+      id: 'rewards',
       label: t('salaries.salaryCalculationModal.items.rewards'),
       value: data?.additions_breakdown?.rewards_total ?? additions_breakdown?.rewards_total,
       color: 'text-emerald-600',
       sectionKey: 'rewards',
     },
     {
+      id: 'commission',
       label: t('salaries.salaryCalculationModal.items.commission'),
       value: employeeCommissionPercentage
         ? `${employeeCommissionPercentage} (${formatApiDisplayValue(data?.additions_breakdown?.commission_total ?? additions_breakdown?.commission_total)})`
@@ -1209,6 +1239,7 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
     ...(showFreelanceHours
       ? [
         {
+          id: 'requiredHours',
           label: t('salaries.salaryCalculationModal.items.requiredHours', {
             defaultValue: 'Required Hours',
           }),
@@ -1217,6 +1248,7 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
           unit: 'hour',
         },
         {
+          id: 'workedHours',
           label: t('salaries.salaryCalculationModal.items.workedHours', {
             defaultValue: 'Worked Hours',
           }),
@@ -1229,6 +1261,7 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
     ...(showFreelanceTasks
       ? [
         {
+          id: 'freelanceTasks',
           label: t('salaries.salaryCalculationModal.items.freelanceTasks', {
             defaultValue: 'Freelance Tasks',
           }),
@@ -1262,6 +1295,7 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
       ]
       : []),
     {
+      id: 'allowances',
       label: t('salaries.salaryCalculationModal.items.allowances'),
       value:
         data?.additions_breakdown?.allowances_total ??
@@ -1271,6 +1305,7 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
       sectionKey: 'allowances',
     },
     {
+      id: 'totalPositive',
       label: t('salaries.salaryCalculationModal.items.totalPositive', {
         defaultValue: 'Total Positive',
       }),
@@ -1283,13 +1318,15 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
       sectionKey: 'overview',
     },
     {
-      label: isArabic ? 'الإجازات السنوية' : 'Annual Leaves',
+      id: 'absentWithRequest',
+      label: isArabic ? 'غياب بطلب' : 'Absent With Request',
       value: absence_attendance?.Holidays?.used_days_in_month || 0,
       color: 'text-slate-900',
       unit: 'day',
       sectionKey: 'approvedLeaves',
     },
     {
+      id: 'daysOffRemaining',
       label: t('salaries.salaryCalculationModal.items.daysOffRemaining', {
         defaultValue: 'Days Off Remaining',
       }),
@@ -1304,6 +1341,7 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
       sectionKey: 'approvedLeaves',
     },
     {
+      id: 'leaveBalanceStartDate',
       label: t('salaries.salaryCalculationModal.items.leaveBalanceStartDate', {
         defaultValue: 'Leave Balance Start Date',
       }),
@@ -1313,6 +1351,7 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
       sectionKey: 'overview',
     },
     {
+      id: 'leaveBalanceEndDate',
       label: t('salaries.salaryCalculationModal.items.leaveBalanceEndDate', {
         defaultValue: 'Leave Balance End Date',
       }),
@@ -1322,6 +1361,7 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
       sectionKey: 'overview',
     },
     {
+      id: 'annualIncreaseDate',
       label: t('salaries.salaryCalculationModal.items.annualIncreaseDate', {
         defaultValue: 'Annual Increase Date',
       }),
@@ -1331,6 +1371,7 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
       sectionKey: 'overview',
     },
     {
+      id: 'absentDaysWithoutRequest',
       label: t('salaries.salaryCalculationModal.items.absentDaysWithoutRequest'),
       value: attendance_details?.absent_days_without_request_or_rejected || 0,
       color: 'text-slate-900',
@@ -1341,6 +1382,7 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
 
   const deductionItems = [
     {
+      id: 'manualDeduction',
       label: t('salaries.salaryCalculationModal.items.manualDeduction', {
         defaultValue: 'Manual Deduction',
       }),
@@ -1349,12 +1391,14 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
       sectionKey: 'deductions',
     },
     {
+      id: 'penalties',
       label: t('salaries.salaryCalculationModal.items.penalties'),
       value: data?.deductions_breakdown?.penalties_total ?? deductions_breakdown?.penalties_total,
       color: 'text-red-500',
       sectionKey: 'deductions',
     },
     {
+      id: 'loanInstallments',
       label: t('salaries.salaryCalculationModal.items.loanInstallments'),
       value:
         data?.deductions_breakdown?.loan_installments ?? deductions_breakdown?.loan_installments,
@@ -1362,18 +1406,21 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
       sectionKey: 'deductions',
     },
     {
+      id: 'insurance',
       label: t('salaries.salaryCalculationModal.items.insurance'),
       value: data?.deductions_breakdown?.insurance ?? deductions_breakdown?.insurance,
       color: 'text-red-500',
       sectionKey: 'deductions',
     },
     {
+      id: 'sickDeduction',
       label: t('salaries.salaryCalculationModal.items.sickDeduction'),
       value: data?.sick_deduction ?? sick_deduction,
       color: 'text-red-500',
       sectionKey: 'absence',
     },
     {
+      id: 'absenceDeduction',
       label: t('salaries.salaryCalculationModal.items.absenceDeduction'),
       value:
         data?.deductions_breakdown?.absence_deduction ?? deductions_breakdown?.absence_deduction,
@@ -1381,6 +1428,7 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
       sectionKey: 'absence',
     },
     {
+      id: 'lateDeduction',
       label: t('salaries.salaryCalculationModal.items.lateDeduction'),
       value:
         data?.deductions_breakdown?.late_deduction ??
@@ -1391,14 +1439,40 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
       sectionKey: 'deductions',
     },
     {
+      id: 'totalDeductions',
       label: t('salaries.salaryCalculationModal.items.totalDeductions'),
       value: header?.total_deductions ?? calculatedTotalDeductions,
       color: 'text-red-600',
     },
   ];
 
-  const neutralItems = additionItems.filter((item) => !/text-(emerald|green|red)-/.test(item.color || ''));
-  const positiveItems = additionItems.filter((item) => /text-(emerald|green)-/.test(item.color || ''));
+  // Explicit pairings keep the same earning and deduction on the same row,
+  // even when an employee has optional freelance items or a long label.
+  const additionsById = Object.fromEntries(additionItems.map((item) => [item.id, item]));
+  const deductionsById = Object.fromEntries(deductionItems.map((item) => [item.id, item]));
+  const basicSalaryItem = { ...topItems[0], id: 'basicSalary', color: 'text-emerald-600' };
+  const salaryPairs = [
+    [basicSalaryItem, deductionsById.absenceDeduction],
+    [additionsById.kpi, deductionsById.insurance],
+    [additionsById.manualBonus, deductionsById.manualDeduction],
+    [additionsById.overtime, deductionsById.lateDeduction],
+    [additionsById.rewards, deductionsById.penalties],
+    [additionsById.commission, deductionsById.loanInstallments],
+    [additionsById.allowances, deductionsById.sickDeduction],
+    ...(showFreelanceHours ? [[additionsById.workedHours, null]] : []),
+    ...(showFreelanceTasks ? [[additionsById.freelanceTasks, null]] : []),
+    [additionsById.totalPositive, deductionsById.totalDeductions],
+  ];
+  const neutralItems = [
+    additionsById.absentWithRequest,
+    additionsById.absentDaysWithoutRequest,
+    additionsById.leaveBalanceStartDate,
+    additionsById.leaveBalanceEndDate,
+    additionsById.annualIncreaseDate,
+    additionsById.daysOffRemaining,
+    ...(showFreelanceHours ? [additionsById.requiredHours] : []),
+  ].filter(Boolean);
+  // Basic salary is already in topItems; keep existing export values without duplication.
   const items = [...topItems, ...additionItems, ...deductionItems];
 
   const handleExport = (format) => {
@@ -1765,48 +1839,14 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
 
       return sectionWrapper('freelanceTasks', (
         <>
-          <div className="mb-2 flex items-center justify-between">
+          <div className="flex items-center justify-between">
             <span className="text-sm font-bold text-slate-700">{tasksLabel}</span>
             <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-bold text-primary">
               {freelanceTasksCount} {countLabel}
             </span>
           </div>
 
-          {freelanceTasks.length > 0 ? (
-            <div className="divide-y divide-slate-200">
-              {freelanceTasks.map((task, idx) => {
-                const taskName =
-                  (isArabic ? task?.task_name_ar : task?.task_name_en) ??
-                  task?.task_name ??
-                  task?.name ??
-                  t('salaries.salaryCalculationModal.taskNumber', {
-                    defaultValue: `Task ${idx + 1}`,
-                  });
-                const taskCost = task?.cost ?? task?.amount ?? 0;
 
-                return (
-                  <div
-                    key={task?.id ?? idx}
-                    className="flex items-center justify-between py-1.5 text-sm"
-                  >
-                    <span className="font-medium text-slate-600">↳ {taskName}</span>
-                    <span className="font-bold text-emerald-600">
-                      {formatApiDisplayValue(taskCost)}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            freelanceTasksCount > 0 && (
-              <p className="text-xs text-slate-400">
-                {t('salaries.salaryCalculationModal.taskCountOnly', {
-                  defaultValue: `${freelanceTasksCount} ${countLabel}`,
-                  count: freelanceTasksCount,
-                })}
-              </p>
-            )
-          )}
         </>
       ));
     }
@@ -1868,6 +1908,7 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
   };
 
   const renderSalaryItem = (item, idx) => {
+    if (!item) return null;
     const clickable = Boolean(item.sectionKey && findSalarySection(item.sectionKey));
     const children = item.children || [];
 
@@ -1881,27 +1922,27 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
     };
 
     return (
-      <div key={`${item.label}-${idx}`}>
+      <div key={`${item.label}-${idx}`} className="flex min-w-0 flex-col">
         <div
           onClick={clickable ? () => handleGoToSection(item.sectionKey) : undefined}
           onKeyDown={clickable ? handleItemKeyDown : undefined}
           role={clickable ? 'button' : undefined}
           tabIndex={clickable ? 0 : undefined}
           title={clickable ? `Go to ${item.label}` : undefined}
-          className={`flex min-h-[37px] items-center justify-between border-b border-slate-200 py-1 ${clickable
-            ? 'focus-visible:ring-primary/40 cursor-pointer rounded-md px-2 transition-colors hover:bg-slate-50 focus-visible:ring-2 focus-visible:outline-none'
+          className={`flex min-h-10 flex-1 items-center justify-between gap-2 border-b border-slate-200 px-1 py-0.5 ${clickable
+            ? 'focus-visible:ring-primary/40 cursor-pointer rounded-md transition-colors hover:bg-slate-50 focus-visible:ring-2 focus-visible:outline-none'
             : ''
             }`}
         >
           <span
-            className={`text-[16px] font-semibold ${clickable ? 'text-primary underline' : 'text-slate-500'
+            className={`min-w-0 text-sm leading-tight font-semibold ${clickable ? 'text-primary underline' : 'text-slate-500'
               }`}
           >
             {item.label}
           </span>
 
-          <div className="flex flex-col items-end">
-            <span className={`text-[16px] font-bold ${item.color}`}>{renderSalaryValue(item)}</span>
+          <div className="flex shrink-0 flex-col items-end text-end">
+            <span className={`text-sm leading-tight font-bold ${item.color}`}>{renderSalaryValue(item)}</span>
 
             {item.count !== undefined && item.count !== null ? (
               <span className="mt-0.5 text-xs font-semibold text-slate-400">
@@ -1912,7 +1953,10 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
         </div>
 
         {children.length > 0 ? (
-          <div className="border-b border-slate-200 bg-slate-50/70 px-3 py-1.5">
+          <details className="border-b border-slate-200 bg-slate-50/70 px-2 py-0.5">
+            <summary className="cursor-pointer text-xs font-medium text-slate-500">
+              {isArabic ? 'تفاصيل المهام' : 'Task breakdown'}
+            </summary>
             {children.map((child, childIndex) => {
               const childSectionKey = child.sectionKey || item.sectionKey;
               const childClickable = Boolean(childSectionKey && findSalarySection(childSectionKey));
@@ -1947,7 +1991,7 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
                 </div>
               );
             })}
-          </div>
+          </details>
         ) : null}
       </div>
     );
@@ -1967,28 +2011,33 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
     }
 
     return (
-      <div className="space-y-2 py-2">
+      <div className="space-y-1.5 pt-1.5">
         {renderEmployeeTypeSection()}
 
         <div className="grid grid-cols-2 gap-2 @[48rem]:grid-cols-4">
           {topItems.map((item, idx) => (
-            <div key={`${item.label}-${idx}`} className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-center">
-              <div className="text-sm font-semibold text-slate-500">{item.label}</div>
-              <div className="mt-1 break-words text-lg font-bold text-slate-900">{renderSalaryValue(item)}</div>
+            <div key={`${item.label}-${idx}`} className="min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-2 py-4 text-center">
+              <div className="text-xs font-semibold text-slate-500">{item.label}</div>
+              <div className="break-words text-base font-bold leading-tight text-slate-900">{renderSalaryValue(item)}</div>
             </div>
           ))}
         </div>
 
-        <div className="grid grid-cols-1 gap-x-8 gap-y-2 @[36rem]:grid-cols-[1fr_auto_1fr]">
-          <div>{positiveItems.map(renderSalaryItem)}</div>
-
-          <div className="hidden w-px bg-slate-300 @[36rem]:block" />
-
-          <div>{deductionItems.map(renderSalaryItem)}</div>
+        <div className="grid gap-y-0.5">
+          {salaryPairs.map(([positive, negative], index) => (
+            <div
+              key={positive?.id || negative?.id || index}
+              className="grid grid-cols-1 gap-x-5 @[32rem]:grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)]"
+            >
+              {renderSalaryItem(positive, index) || <div className="hidden @[32rem]:block" />}
+              <div aria-hidden="true" className="hidden bg-slate-200 @[32rem]:block" />
+              {renderSalaryItem(negative, index) || <div className="hidden @[32rem]:block" />}
+            </div>
+          ))}
         </div>
 
         {neutralItems.length > 0 && (
-          <div className="mx-auto w-full max-w-5xl rounded-xl border border-slate-200 bg-slate-50 px-4 py-1 grid grid-cols-1 gap-x-8 @[48rem]:grid-cols-2">
+          <div className="mx-auto grid w-full grid-cols-1 gap-x-5 rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 @[32rem]:grid-cols-2">
             {neutralItems.map(renderSalaryItem)}
           </div>
         )}
@@ -2003,20 +2052,21 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
           className={
             view === 'details'
               ? '!w-[1600px] !max-w-[98vw] max-h-[94dvh] overflow-y-auto bg-slate-50'
-              : '!w-[1750px] !max-w-[98vw] !max-h-none overflow-visible max-lg:!max-h-[94dvh] max-lg:overflow-y-auto'
+              : 'salary-summary-dialog w-[calc(100vw-24px)] !max-w-[1850px] !max-h-[calc(100dvh-24px)] overflow-y-auto p-3 sm:p-4'
           }
+          style={view === 'summary' && summaryBounds ? summaryBounds : undefined}
           dir={isArabic ? 'rtl' : 'ltr'}
         >
           <div ref={exportContentRef} className="@container w-full min-w-0">
-            <DialogHeader className="flex flex-col items-start space-y-3">
-              <div className="flex w-full flex-row items-center justify-between">
+            <DialogHeader className={`flex flex-col items-start ${view === 'summary' ? 'space-y-1.5' : 'space-y-3'}`}>
+              <div className="flex w-full flex-row items-center justify-between gap-2 pe-6">
                 <DialogTitle>
                   {view === 'details'
                     ? t('salaries.salaryCalculationModal.details.title')
                     : t('salaries.salaryCalculationModal.title')}
                 </DialogTitle>
 
-                <div className="flex items-center gap-2" data-exclude-from-image="true">
+                <div className="flex items-center gap-1.5 [&_button]:h-8 [&_button]:px-2.5" data-exclude-from-image="true">
                   {view === 'summary' && (
                     <Button
                       variant="outline"
@@ -2069,7 +2119,7 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
 
               <div className="flex w-full items-start justify-between gap-4">
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-100 text-lg font-bold text-slate-500">
+                  <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-100 text-lg font-bold text-slate-500">
                     <span>{(employeeName || 'E').charAt(0).toUpperCase()}</span>
 
                     {employeeImage && (
@@ -2167,12 +2217,12 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
             </DialogHeader>
 
             {view === 'summary' && (
-              <div className="mt-3 space-y-2">
+              <div className="mt-1.5 space-y-1.5">
                 {(employeePosition ||
                   employeeDepartment ||
                   employeeShiftDisplay ||
                   employeeBranch) && (
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-500">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 rounded-lg border border-slate-200 bg-white px-2.5 py-3 text-xs font-medium text-slate-500">
                       {employeePosition && (
                         <span>
                           {t('salaries.exportColumns.position', {
@@ -2215,37 +2265,37 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
                   <button
                     type="button"
                     onClick={() => handleGoToSection('overview')}
-                    className="focus-visible:ring-primary/40 flex w-full items-center gap-4 rounded-lg bg-[#F3F2FF] px-5 py-2 text-start transition-colors hover:bg-[#ebe9ff] focus-visible:ring-2 focus-visible:outline-none"
+                    className="focus-visible:ring-primary/40 flex w-full items-center gap-3 rounded-lg bg-[#F3F2FF] px-3 py-3 text-start transition-colors hover:bg-[#ebe9ff] focus-visible:ring-2 focus-visible:outline-none"
                     title={t('salaries.salaryCalculationModal.goToOverview', {
                       defaultValue: 'Go to Overview',
                     })}
                   >
-                    <div className="bg-primary flex size-10 items-center justify-center rounded-md">
-                      <Wallet className="h-6 w-6 text-white" />
+                    <div className="bg-primary flex size-8 items-center justify-center rounded-md">
+                      <Wallet className="h-5 w-5 text-white" />
                     </div>
 
                     <div>
-                      <p className="text-primary text-xl leading-tight font-bold">
+                      <p className="text-primary text-sm leading-tight font-bold">
                         {t('salaries.salaryCalculationModal.totalSalary')}
                       </p>
 
-                      <p className="text-2xl font-bold tracking-tight text-slate-900">
+                      <p className="text-lg leading-tight font-bold tracking-tight text-slate-900">
                         {formatApiDisplayValue(netSalaryDisplay)}
                       </p>
                     </div>
                   </button>
                 ) : (
-                  <div className="flex w-full items-center gap-4 rounded-lg bg-[#F3F2FF] px-5 py-2">
-                    <div className="bg-primary flex size-10 items-center justify-center rounded-md">
-                      <Wallet className="h-6 w-6 text-white" />
+                  <div className="flex w-full items-center gap-3 rounded-lg bg-[#F3F2FF] px-3 py-1">
+                    <div className="bg-primary flex size-8 items-center justify-center rounded-md">
+                      <Wallet className="h-5 w-5 text-white" />
                     </div>
 
                     <div>
-                      <p className="text-primary text-xl leading-tight font-bold">
+                      <p className="text-primary text-sm leading-tight font-bold">
                         {t('salaries.salaryCalculationModal.totalSalary')}
                       </p>
 
-                      <p className="text-2xl font-bold tracking-tight text-slate-900">
+                      <p className="text-lg leading-tight font-bold tracking-tight text-slate-900">
                         {formatApiDisplayValue(netSalaryDisplay)}
                       </p>
                     </div>
