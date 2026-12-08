@@ -78,6 +78,22 @@ function MoneyPill({ value, tone = 'neutral' }) {
   return <span className={`text-xs font-medium ${toneClasses}`}>{value ?? '--'}</span>;
 }
 
+function ReviewStatusBadge({ value }) {
+  const { t } = useTranslation();
+  const status = value === true ? 'reviewed' : value === false ? 'notReviewed' : 'unknown';
+  const tone = value === true
+    ? 'bg-emerald-100 text-emerald-700'
+    : value === false
+      ? 'bg-red-100 text-red-700'
+      : 'bg-slate-100 text-slate-600';
+
+  return (
+    <span className={`inline-flex items-center rounded-full px-2 py-1 text-[11px] font-semibold whitespace-nowrap ${tone}`}>
+      {t(`salaries.reviewStatus.${status}`)}
+    </span>
+  );
+}
+
 /** initials like Employees page (AK) */
 function getInitials(name = '') {
   const cleaned = String(name).trim().replace(/\s+/g, ' ');
@@ -236,6 +252,11 @@ export default function SalariesTable({
         ),
       },
       {
+        accessorKey: 'is_reviewed',
+        header: t('salaries.reviewStatus.title'),
+        cell: ({ row }) => <ReviewStatusBadge value={row.original.is_reviewed} />,
+      },
+      {
         id: 'action',
         header: t('tables.headers.action'),
         cell: ({ row }) => (
@@ -315,6 +336,11 @@ export default function SalariesTable({
         cell: ({ row }) => (
           <span className="text-xs font-semibold">{row.original.total_salary ?? '--'}</span>
         ),
+      },
+      {
+        accessorKey: 'is_reviewed',
+        header: t('salaries.reviewStatus.title'),
+        cell: ({ row }) => <ReviewStatusBadge value={row.original.is_reviewed} />,
       },
       {
         id: 'action',

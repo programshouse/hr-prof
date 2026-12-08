@@ -258,11 +258,35 @@ setSummaryBounds({ left: left + width / 2, width: Math.min(1650, Math.max(0, wid
           Number(year) === payload.year && Number(month) === payload.month;
       };
       queryClient.setQueriesData({ predicate: matchesPeriod }, patchReview);
+      // The salaries table exposes the same review boolean on each employee row.
+      const matchesSalaryList = (query) => {
+        const [name, year, month] = query.queryKey;
+        return ['salariesTable', 'salariesTableFallback'].includes(name) &&
+          Number(year) === payload.year && Number(month) === payload.month;
+      };
+      await queryClient.cancelQueries({ predicate: matchesSalaryList });
+      queryClient.setQueriesData({ predicate: matchesSalaryList }, (previous) => {
+        if (!Array.isArray(previous?.data)) return previous;
+        return {
+          ...previous,
+          data: previous.data.map((row) =>
+            String(row.id) === String(payload.employee_id)
+              ? {
+                  ...row,
+                  is_reviewed: saved.is_reviewed,
+                  reviewed_by: saved.reviewed_by ?? null,
+                  reviewed_at: saved.reviewed_at ?? null,
+                }
+              : row
+          ),
+        };
+      });
       toast.success(saved.is_reviewed
         ? (isArabic ? 'تمت مراجعة الراتب بنجاح' : 'Salary reviewed successfully')
         : (isArabic ? 'تم إلغاء مراجعة الراتب' : 'Salary review removed'));
       await Promise.all([
         queryClient.invalidateQueries({ predicate: matchesPeriod }),
+        queryClient.invalidateQueries({ predicate: matchesSalaryList }),
         queryClient.invalidateQueries({
           predicate: (query) => query.queryKey[0] === 'salarySheet' &&
             Number(query.queryKey[1]) === payload.year &&

@@ -3600,6 +3600,12 @@
     }
   },
   "salaries": {
+    "reviewStatus": {
+      "title": "حالة المراجعة",
+      "reviewed": "تمت المراجعة",
+      "notReviewed": "لم تتم المراجعة",
+      "unknown": "—"
+    },
     "dashboard": {
       "title": "لوحة الرواتب"
     },
@@ -4967,6 +4973,11 @@
       "availableDepartments": "الأقسام المتاحة",
       "availableBranches": "الفروع المتاحة",
       "availablePosition": "الوظائف المتاحة",
+      "positionDisplayNameEnglish": "اسم العرض بالإنجليزية",
+      "positionDisplayNameArabic": "اسم العرض بالعربية",
+      "positionJobDescriptionEnglish": "الوصف الوظيفي بالإنجليزية",
+      "positionJobDescriptionArabic": "الوصف الوظيفي بالعربية",
+      "optional": "اختياري",
       "availableShifts": "الشيفتات المتاحة",
       "availablePaymentMethods": "طرق الدفع المتاحة",
       "selectDepartment": "اختر قسم",

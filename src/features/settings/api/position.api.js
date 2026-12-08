@@ -1,9 +1,11 @@
 import axiosClient from "@/services/http/axiosClient";
 
 const normalizePosition = (payload) => ({
+  // Preserve explicit nulls for optional fields; only legacy callers that
+  // omit display names entirely receive the title fallback.
+  display_name_en: payload.title_en,
+  display_name_ar: payload.title_ar,
   ...payload,
-  display_name_en: payload.display_name_en ?? payload.title_en,
-  display_name_ar: payload.display_name_ar ?? payload.title_ar,
 });
 
 export const positionApi = {

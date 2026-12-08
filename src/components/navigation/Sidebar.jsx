@@ -840,6 +840,18 @@ const getRequestsGroup = (t) => ({
         'requests.*',
       ],
     },
+    {
+      path: '/external-missions',
+      label: t('navigation.externalMissions'),
+      icon: MapPinned,
+      permissions: [
+        'missions.index',
+        'missions.*',
+        'external_missions.*',
+        'external-missions.*',
+        'external_missions.index',
+      ],
+    },
   ],
 });
 
@@ -1474,10 +1486,6 @@ export function Sidebar() {
 
   const isAssetsActive = assetsGroup.children.some(assetsActiveCheck);
 
-  const isExternalMissionsActive =
-    location.pathname === '/external-missions' ||
-    location.pathname.startsWith('/external-missions/');
-
   /* ================= Open state ================= */
 
   const [expiryOpen, setExpiryOpen] = useState(() => isExpiryActive);
@@ -1985,30 +1993,6 @@ export function Sidebar() {
                   icon={Banknote}
                   label={t('navigation.allowances')}
                   isActive={isPathActive(location.pathname, '/allowances')}
-                  sidebarCollapsed={sidebarCollapsed}
-                  isMobile={isMobile}
-                  isRTL={isRTL}
-                />
-              )}
-
-              {/* External Missions */}
-
-              {hasItemPermission(
-                [
-                  'missions.index',
-                  'missions.*',
-                  'external_missions.*',
-                  'external-missions.*',
-                  'external_missions.index',
-                ],
-                permissions,
-                isSuperAdmin
-              ) && (
-                <SidebarLink
-                  to="/external-missions"
-                  icon={MapPinned}
-                  label={t('navigation.externalMissions')}
-                  isActive={isExternalMissionsActive}
                   sidebarCollapsed={sidebarCollapsed}
                   isMobile={isMobile}
                   isRTL={isRTL}

@@ -3500,6 +3500,12 @@
     }
   },
   "salaries": {
+    "reviewStatus": {
+      "title": "Review Status",
+      "reviewed": "Reviewed",
+      "notReviewed": "Not reviewed",
+      "unknown": "—"
+    },
     "dashboard": {
       "title": "Salaries Dashboard"
     },
@@ -4990,6 +4996,11 @@
       "availableDepartments": "Available Departments",
       "availableBranches": "Available Branches",
       "availablePosition": "Available Position",
+      "positionDisplayNameEnglish": "Display Name (English)",
+      "positionDisplayNameArabic": "Display Name (Arabic)",
+      "positionJobDescriptionEnglish": "Job Description (English)",
+      "positionJobDescriptionArabic": "Job Description (Arabic)",
+      "optional": "Optional",
       "availableShifts": "Available Shifts",
       "availablePaymentMethods": "Available Payment Methods",
       "selectDepartment": "Select a department",

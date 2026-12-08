@@ -407,6 +407,15 @@ export default function SystemSettingsLayout() {
   const [positionModalOpen, setPositionModalOpen] = useState(false);
   const [positionNameEn, setPositionNameEn] = useState('');
   const [positionNameAr, setPositionNameAr] = useState('');
+  const [positionOptionalFields, setPositionOptionalFields] = useState({
+    display_name_en: '',
+    display_name_ar: '',
+    job_description_en: '',
+    job_description_ar: '',
+  });
+  const updatePositionOptionalField = (field, value) => {
+    setPositionOptionalFields((previous) => ({ ...previous, [field]: value }));
+  };
   const [positionEditTarget, setPositionEditTarget] = useState(null);
 
   const [selectedDepartmentIdForPosition, setSelectedDepartmentIdForPosition] = useState('');
@@ -428,6 +437,12 @@ export default function SystemSettingsLayout() {
   const openAddPositionModal = () => {
     setPositionNameEn('');
     setPositionNameAr('');
+    setPositionOptionalFields({
+      display_name_en: '',
+      display_name_ar: '',
+      job_description_en: '',
+      job_description_ar: '',
+    });
     setPositionEditTarget(null);
     setSelectedDepartmentIdForPosition('');
     setDepartmentSearchQuery('');
@@ -448,6 +463,12 @@ export default function SystemSettingsLayout() {
 
     setPositionNameEn(posObj?.title_en || posObj?.title || canonical || '');
     setPositionNameAr(posObj?.title_ar || '');
+    setPositionOptionalFields({
+      display_name_en: posObj?.display_name_en ?? '',
+      display_name_ar: posObj?.display_name_ar ?? '',
+      job_description_en: posObj?.job_description_en ?? '',
+      job_description_ar: posObj?.job_description_ar ?? '',
+    });
     setPositionEditTarget(posObj ?? {});
     setSelectedDepartmentIdForPosition(posObj?.department_id ? String(posObj.department_id) : '');
     setDepartmentSearchQuery('');
@@ -496,8 +517,10 @@ export default function SystemSettingsLayout() {
         description_ar: titleAr,
         department_id: Number(selectedDepartmentIdForPosition),
         ...(positionEditTarget?.branch_id != null && { branch_id: positionEditTarget.branch_id }),
-        display_name_en: titleEn,
-        display_name_ar: titleAr,
+        display_name_en: positionOptionalFields.display_name_en.trim() || null,
+        display_name_ar: positionOptionalFields.display_name_ar.trim() || null,
+        job_description_en: positionOptionalFields.job_description_en.trim() || null,
+        job_description_ar: positionOptionalFields.job_description_ar.trim() || null,
       };
 
       if (positionEditTarget == null) {
@@ -895,19 +918,19 @@ export default function SystemSettingsLayout() {
 
       {positionModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 p-4 backdrop-blur-xs"
           onClick={() => setPositionModalOpen(false)}
         >
           <div
             dir={isRTL ? 'rtl' : 'ltr'}
-            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl"
+            className="max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <h2 className="mb-4 text-center text-sm font-semibold text-slate-800">
               {positionEditTarget ? t('settings.actions.editPosition') : t('settings.actions.addNewPosition')}
             </h2>
 
-            <div className="space-y-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-slate-600">
                   {t('settings.labels.positionNameEnglish', 'Position Name English')}
@@ -932,8 +955,41 @@ export default function SystemSettingsLayout() {
                 />
               </div>
 
+              {[
+                { field: 'display_name_en', label: t('settings.labels.positionDisplayNameEnglish', 'Display Name (English)'), dir: 'ltr' },
+                { field: 'display_name_ar', label: t('settings.labels.positionDisplayNameArabic', 'Display Name (Arabic)'), dir: 'rtl' },
+                { field: 'job_description_en', label: t('settings.labels.positionJobDescriptionEnglish', 'Job Description (English)'), dir: 'ltr', multiline: true },
+                { field: 'job_description_ar', label: t('settings.labels.positionJobDescriptionArabic', 'Job Description (Arabic)'), dir: 'rtl', multiline: true },
+              ].map(({ field, label, dir, multiline }) => (
+                <div key={field} className="space-y-1.5">
+                  <label htmlFor={`position-${field}`} className="text-xs font-medium text-slate-600">
+                    {label} <span className="font-normal text-slate-400">({t('settings.labels.optional', 'Optional')})</span>
+                  </label>
+                  {multiline ? (
+                    <textarea
+                      id={`position-${field}`}
+                      name={field}
+                      dir={dir}
+                      rows={3}
+                      className="min-h-20 w-full resize-y rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-200"
+                      value={positionOptionalFields[field]}
+                      onChange={(e) => updatePositionOptionalField(field, e.target.value)}
+                    />
+                  ) : (
+                    <input
+                      id={`position-${field}`}
+                      name={field}
+                      dir={dir}
+                      className="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-200"
+                      value={positionOptionalFields[field]}
+                      onChange={(e) => updatePositionOptionalField(field, e.target.value)}
+                    />
+                  )}
+                </div>
+              ))}
+
               {/* Department picker (ADD + EDIT) */}
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 sm:col-span-2">
                 <label className="text-xs font-medium text-slate-600">{t('settings.labels.department')}</label>
 
                 <DropdownMenu>
