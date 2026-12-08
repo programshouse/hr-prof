@@ -3,6 +3,13 @@ import { toast } from 'sonner';
 import { queryClient } from '@/lib/react-query';
 import { positionApi } from '@/features/settings/api/position.api';
 
+const getPositionError = (err, fallback) => {
+  const response = err?.response?.data;
+  const errors = Object.entries(response?.errors ?? {})
+    .flatMap(([field, messages]) => [].concat(messages).map(message => `${field}: ${message}`));
+  return errors.join('\n') || response?.message || fallback;
+};
+
 export const usePositionStore = create((_set, _get) => ({
   // data: { title_en, description_en, branch_id? }
   createPosition: async (data) => {
@@ -13,7 +20,7 @@ export const usePositionStore = create((_set, _get) => ({
       await queryClient.invalidateQueries({ queryKey: ['positions'] });
       toast.success('Position created successfully');
     } catch (err) {
-      const msg = err?.response?.data?.message || 'Failed to create position';
+      const msg = getPositionError(err, 'Failed to create position');
       toast.error(msg);
       throw err;
     }
@@ -26,11 +33,8 @@ export const usePositionStore = create((_set, _get) => ({
     }
 
     const payload = {
-      ...(data.department_id !== undefined && { department_id: data.department_id }),
-      title_en: data.title_en,
-      ...(data.title_ar !== undefined && { title_ar: data.title_ar }),
-      ...(data.description_en !== undefined && { description_en: data.description_en }),
-      ...(data.description_ar !== undefined && { description_ar: data.description_ar }),
+      ...data,
+      title_en: data.title_en.trim(),
     };
 
     try {
@@ -38,7 +42,7 @@ export const usePositionStore = create((_set, _get) => ({
       await queryClient.invalidateQueries({ queryKey: ['positions'] });
       toast.success('Position updated successfully');
     } catch (err) {
-      const msg = err?.response?.data?.message || 'Failed to update position';
+      const msg = getPositionError(err, 'Failed to update position');
       toast.error(msg);
       throw err;
     }
@@ -51,7 +55,7 @@ export const usePositionStore = create((_set, _get) => ({
       await queryClient.invalidateQueries({ queryKey: ['positions'] });
       toast.success('Position deleted successfully');
     } catch (err) {
-      const msg = err?.response?.data?.message || 'Failed to delete position';
+      const msg = getPositionError(err, 'Failed to delete position');
       toast.error(msg);
       throw err;
     }

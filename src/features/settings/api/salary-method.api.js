@@ -20,20 +20,12 @@ export const salaryMethodApi = {
 
   updateSalaryMethod: async (id, payload) => {
     // expected payload: { name: string }
-    let response;
-    try {
-      response = await axiosClient.patch(`/salary-methods/${id}`, payload);
-    } catch (error) {
-      if (error?.response?.status !== 405) throw error;
-      response = await axiosClient.put(`/salary-methods/${id}`, payload);
-    }
-    if (response.data?.status === false) throw new Error(response.data.message || 'Update failed');
+    const response = await axiosClient.patch(`/salary-methods/${id}`, payload);
     return response.data;
   },
 
   deleteSalaryMethod: async (id) => {
     const response = await axiosClient.delete(`/salary-methods/${id}`);
-    if (response.data?.status === false) throw new Error(response.data.message || 'Delete failed');
     return response.data;
   },
 };

@@ -21,20 +21,12 @@ export const branchApi = {
   updateBranch: async (id, payload) => {
     // FIX: the backend update route is PATCH (see Hoppscotch collection), not PUT.
     // The backend also requires `lat` and `lng` on update.
-    let response;
-    try {
-      response = await axiosClient.patch(`/branches/${id}`, payload);
-    } catch (error) {
-      if (error?.response?.status !== 405) throw error;
-      response = await axiosClient.put(`/branches/${id}`, payload);
-    }
-    if (response.data?.status === false) throw new Error(response.data.message || 'Update failed');
+    const response = await axiosClient.patch(`/branches/${id}`, payload);
     return response.data;
   },
 
   deleteBranch: async (id) => {
     const response = await axiosClient.delete(`/branches/${id}`);
-    if (response.data?.status === false) throw new Error(response.data.message || 'Delete failed');
     return response.data;
   },
 };

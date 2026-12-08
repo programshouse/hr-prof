@@ -22,13 +22,6 @@ export const useSalaryMethodStore = create((_set, _get) => ({
     }
   },
 
-  updateSalaryMethod: async (id, payload) => {
-    if (id == null) throw new Error('Missing payment method ID');
-    await salaryMethodApi.updateSalaryMethod(id, payload);
-    await queryClient.invalidateQueries({ queryKey: ['salary-methods'] });
-    toast.success('Salary method updated successfully');
-  },
-
   updateSalaryMethodByName: async (oldName, payload) => {
     if (!oldName || !payload?.name_en || !payload?.name_ar) return;
 

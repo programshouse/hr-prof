@@ -5,7 +5,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Plus, Search, ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
-import { queryClient } from '@/lib/react-query';
 
 import SystemSettingsHeader from './SystemSettingsHeader';
 import SystemSettingsTabs from './SystemSettingsTabs';
@@ -228,7 +227,6 @@ export default function SystemSettingsLayout() {
   const [branchQ, setBranchQ] = useState('');
   const [positionQ, setPositionQ] = useState('');
   const [shiftQ, setShiftQ] = useState('');
-  const [deletedShiftIds, setDeletedShiftIds] = useState(() => new Set());
   const [methodQ, setMethodQ] = useState('');
 
   const [branchModalOpen, setBranchModalOpen] = useState(false);
@@ -253,7 +251,7 @@ export default function SystemSettingsLayout() {
   const { createPosition, updatePosition, deletePosition, deletePositionByName } = usePositionStore();
   const { data: positionItems = [] } = useAllPositions();
 
-  const { createSalaryMethod, updateSalaryMethod, deleteSalaryMethod, deleteSalaryMethodByName } =
+  const { createSalaryMethod, updateSalaryMethodByName, deleteSalaryMethod, deleteSalaryMethodByName } =
     useSalaryMethodStore();
   const { data: salaryMethodItems = [] } = useAllSalaryMethods();
 
@@ -287,8 +285,8 @@ export default function SystemSettingsLayout() {
   );
 
   const shiftsList = useMemo(
-    () => (shiftItems || []).filter((it) => getCanonicalName(it) && !deletedShiftIds.has(String(it.id))),
-    [shiftItems, deletedShiftIds]
+    () => (shiftItems || []).filter((it) => getCanonicalName(it)),
+    [shiftItems]
   );
 
   const salaryMethodsList = useMemo(() => {
@@ -395,7 +393,7 @@ export default function SystemSettingsLayout() {
       if (!salaryMethodEditTarget) {
         await createSalaryMethod(payload);
       } else {
-        await updateSalaryMethod(salaryMethodEditTarget.id, payload);
+        await updateSalaryMethodByName(salaryMethodEditTarget.name_en, payload);
       }
 
       setSalaryMethodModalOpen(false);
@@ -497,6 +495,9 @@ export default function SystemSettingsLayout() {
         description_en: titleEn,
         description_ar: titleAr,
         department_id: Number(selectedDepartmentIdForPosition),
+        ...(positionEditTarget?.branch_id != null && { branch_id: positionEditTarget.branch_id }),
+        display_name_en: titleEn,
+        display_name_ar: titleAr,
       };
 
       if (positionEditTarget == null) {
@@ -507,8 +508,8 @@ export default function SystemSettingsLayout() {
 
       setPositionModalOpen(false);
     } catch (error) {
-      console.error(error);
-      toast.error(t('settings.errors.couldNotSavePosition'));
+      console.error('Position save failed:', error?.response?.data ?? error);
+      // The position store already displays the server validation messages.
     }
   };
 
@@ -668,16 +669,6 @@ export default function SystemSettingsLayout() {
         case 'shift':
           if (deleteItemTarget?.id) {
             await deleteShift(deleteItemTarget.id);
-            const id = String(deleteItemTarget.id);
-            setDeletedShiftIds((previous) => new Set([...previous, id]));
-            const stale = queryClient.getQueriesData({ queryKey: ['shifts'] })
-              .some(([, items]) => Array.isArray(items) && items.some((item) => String(item.id) === id));
-            await queryClient.cancelQueries({ queryKey: ['shifts'] });
-            queryClient.setQueriesData({ queryKey: ['shifts'] }, (items) =>
-              Array.isArray(items) ? items.filter((item) => String(item.id) !== id) : items);
-            if (stale) toast.warning(isRTL
-              ? 'تم الحذف، لكن الخادم ما زال يعيد الشيفت المحذوف. يرجى مراجعة API.'
-              : 'Deleted, but the server still returns this shift. Please check the API.');
           } else {
             await deleteShiftByName(deleteItemName);
           }

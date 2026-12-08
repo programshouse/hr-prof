@@ -15,8 +15,8 @@ L.Icon.Default.mergeOptions({
 
 const DEFAULT_LAT = 30.7865;
 const DEFAULT_LNG = 31.0004;
-const MAX_FLOORS = '';
-const DEFAULT_TOLERANCE = '';
+const MAX_FLOORS = 100;
+const DEFAULT_TOLERANCE = 5;
 
 const isValidNumber = (value) =>
   value !== '' && value !== null && value !== undefined && Number.isFinite(Number(value));

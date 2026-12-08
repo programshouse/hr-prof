@@ -1,5 +1,11 @@
 import axiosClient from "@/services/http/axiosClient";
 
+const normalizePosition = (payload) => ({
+  ...payload,
+  display_name_en: payload.display_name_en ?? payload.title_en,
+  display_name_ar: payload.display_name_ar ?? payload.title_ar,
+});
+
 export const positionApi = {
   getPositions: async () => {
     const response = await axiosClient.get('/positions');
@@ -7,27 +13,17 @@ export const positionApi = {
   },
 
   createPosition: async (payload) => {
-    // expected payload: { name_en: string, ... }
-    const response = await axiosClient.post('/positions', payload);
+    const response = await axiosClient.post('/positions', normalizePosition(payload));
     return response.data;
   },
 
   updatePosition: async (id, payload) => {
-    // expected payload: { name_en: string, ... }
-    let response;
-    try {
-      response = await axiosClient.put(`/positions/${id}`, payload);
-    } catch (error) {
-      if (error?.response?.status !== 405) throw error;
-      response = await axiosClient.patch(`/positions/${id}`, payload);
-    }
-    if (response.data?.status === false) throw new Error(response.data.message || 'Update failed');
+    const response = await axiosClient.put(`/positions/${id}`, normalizePosition(payload));
     return response.data;
   },
 
-  deletePosition: async (id) => {
-    const response = await axiosClient.delete(`/positions/${id}`);
-    if (response.data?.status === false) throw new Error(response.data.message || 'Delete failed');
+  deletePosition: async (id, payload) => {
+    const response = await axiosClient.delete(`/positions/${id}`, { data: payload });
     return response.data;
   },
 };

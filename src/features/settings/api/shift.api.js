@@ -19,20 +19,12 @@ export const shiftApi = {
 
   updateShift: async (id, payload) => {
     // expected payload: { name_en, start_time, end_time, break_minutes, duration }
-    let response;
-    try {
-      response = await axiosClient.patch(`/shifts/${id}`, payload);
-    } catch (error) {
-      if (error?.response?.status !== 405) throw error;
-      response = await axiosClient.put(`/shifts/${id}`, payload);
-    }
-    if (response.data?.status === false) throw new Error(response.data.message || 'Update failed');
+    const response = await axiosClient.patch(`/shifts/${id}`, payload);
     return response.data;
   },
 
   deleteShift: async (id) => {
     const response = await axiosClient.delete(`/shifts/${id}`);
-    if (response.data?.status === false) throw new Error(response.data.message || 'Delete failed');
     return response.data;
   },
 };
