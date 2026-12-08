@@ -79,6 +79,23 @@ export const salariesApi = {
     return response.data;
   },
 
+  updateSalaryReview: async ({ employee_id, year, month, is_reviewed }) => {
+    if (typeof is_reviewed !== 'boolean') {
+      throw new Error('is_reviewed must be a boolean');
+    }
+    const response = await axiosClient.post('/salary-review/', {
+      employee_id: Number(employee_id),
+      year: Number(year),
+      month: Number(month),
+      is_reviewed,
+    });
+    const result = response.data;
+    if (result?.status !== true || typeof result?.data?.is_reviewed !== 'boolean') {
+      throw new Error(result?.message || 'Could not save salary review');
+    }
+    return result;
+  },
+
   getEmployeePayrollSheet: async (employeeId, year, month) => {
     const params = new URLSearchParams();
 

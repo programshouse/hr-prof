@@ -13,12 +13,13 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { usePayrollStore } from '@/stores/usePayrollStore';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { captureElementAsPng } from '@/lib/export/captureElementAsImage';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { salariesApi } from '../../api/salariesApi';
 import { employeesApi } from '@/features/employees/api/employees.api';
 import { sharedEmployeesApi } from '@/shared/api/employees.api';
@@ -106,6 +107,7 @@ export default function SalaryCalculationModal({ open, onOpenChange, data: propD
   const isArabic = i18n.language === 'ar';
   const navigate = useNavigate();
   const location = useLocation();
+  const queryClient = useQueryClient();
 
   const storeData = usePayrollStore((state) => state.payrollData);
 
@@ -176,10 +178,18 @@ setSummaryBounds({ left: left + width / 2, width: Math.min(1650, Math.max(0, wid
   const payrollSheetEnabled = open && !!employeeId && !!payrollYear && !!payrollMonth;
   const payrollDetailsEnabled = payrollSheetEnabled && view === 'details';
 
-  const { data: payrollSheetResponse, isLoading: isPayrollSheetLoading } = useQuery({
-    queryKey: ['salaryCalculationSheet', employeeId, payrollYear, payrollMonth],
+  const payrollSheetKey = ['salaryCalculationSheet', employeeId, payrollYear, payrollMonth];
+  const {
+    data: payrollSheetResponse,
+    isLoading: isPayrollSheetLoading,
+    isFetching: isPayrollSheetFetching,
+    isError: isPayrollSheetError,
+  } = useQuery({
+    queryKey: payrollSheetKey,
     queryFn: () => salariesApi.getEmployeePayrollSheet(employeeId, payrollYear, payrollMonth),
     enabled: payrollSheetEnabled,
+    refetchOnMount: 'always',
+    staleTime: 0,
   });
 
   const { data: attendanceSummaryResponse } = useQuery({
@@ -208,6 +218,90 @@ setSummaryBounds({ left: left + width / 2, width: Math.min(1650, Math.max(0, wid
     payrollSheetResponse?.data && payrollSheetResponse?.status !== false
       ? payrollSheetResponse.data
       : null;
+
+  // The review belongs to this employee and payroll period, not the modal itself.
+  // Read the actual boolean from the payroll sheet; never coerce a missing value.
+  const reviewValue = payrollPayload?.is_reviewed ??
+    payrollPayload?.header?.is_reviewed ??
+    payrollPayload?.salary_review?.is_reviewed ??
+    payrollPayload?.employee?.is_reviewed;
+  const hasReviewStatus = typeof reviewValue === 'boolean';
+  const isReviewed = reviewValue === true;
+
+  const reviewMutation = useMutation({
+    mutationFn: ({ payload }) => salariesApi.updateSalaryReview(payload),
+    onMutate: async ({ sheetKey }) => {
+      await queryClient.cancelQueries({ queryKey: sheetKey, exact: true });
+    },
+    onSuccess: async (response, { payload, sheetKey }) => {
+      const saved = response.data;
+      const patchReview = (previous) => {
+        if (!previous?.data) return previous;
+        return {
+          ...previous,
+          data: {
+            ...previous.data,
+            is_reviewed: saved.is_reviewed,
+            reviewed_by: saved.reviewed_by ?? null,
+            reviewed_at: saved.reviewed_at ?? null,
+          },
+        };
+      };
+      // Always update the employee/month captured at click time, even if the
+      // user has already navigated to a different employee or closed the modal.
+      await queryClient.cancelQueries({ queryKey: sheetKey, exact: true });
+      queryClient.setQueryData(sheetKey, patchReview);
+      const matchesPeriod = (query) => {
+        const [name, id, year, month] = query.queryKey;
+        return ['employeePayrollSheet', 'salaryCalculationSheet'].includes(name) &&
+          String(id) === String(payload.employee_id) &&
+          Number(year) === payload.year && Number(month) === payload.month;
+      };
+      queryClient.setQueriesData({ predicate: matchesPeriod }, patchReview);
+      toast.success(saved.is_reviewed
+        ? (isArabic ? 'تمت مراجعة الراتب بنجاح' : 'Salary reviewed successfully')
+        : (isArabic ? 'تم إلغاء مراجعة الراتب' : 'Salary review removed'));
+      await Promise.all([
+        queryClient.invalidateQueries({ predicate: matchesPeriod }),
+        queryClient.invalidateQueries({
+          predicate: (query) => query.queryKey[0] === 'salarySheet' &&
+            Number(query.queryKey[1]) === payload.year &&
+            Number(query.queryKey[2]) === payload.month,
+        }),
+      ]);
+    },
+    onError: (error) => {
+      toast.error(error?.response?.data?.message || error?.message ||
+        (isArabic ? 'تعذر حفظ مراجعة الراتب' : 'Could not save salary review'));
+    },
+  });
+
+  const reviewDisabled = !payrollSheetEnabled || !hasReviewStatus ||
+    isPayrollSheetFetching || isPayrollSheetError || reviewMutation.isPending ||
+    Boolean(employeeNav?.isNavigating);
+
+  const handleReviewChange = (checked) => {
+    if (reviewDisabled || typeof checked !== 'boolean' || checked === isReviewed) return;
+    reviewMutation.mutate({
+      sheetKey: payrollSheetKey,
+      payload: {
+        employee_id: Number(employeeId),
+        year: Number(payrollYear),
+        month: Number(payrollMonth),
+        is_reviewed: checked,
+      },
+    });
+  };
+
+  const reviewLabel = reviewMutation.isPending
+    ? (isArabic ? 'جارٍ الحفظ...' : 'Saving...')
+    : isPayrollSheetFetching
+      ? (isArabic ? 'جارٍ التحميل...' : 'Loading...')
+      : !hasReviewStatus || isPayrollSheetError
+        ? (isArabic ? 'المراجعة غير متاحة' : 'Review unavailable')
+        : isReviewed
+          ? (isArabic ? 'تمت المراجعة' : 'Reviewed')
+          : (isArabic ? 'لم تتم المراجعة' : 'Not reviewed');
 
   const attendanceRowsFromSummary =
     attendanceSummaryResponse?.data?.rows || attendanceSummaryResponse?.rows || [];
@@ -2066,7 +2160,27 @@ setSummaryBounds({ left: left + width / 2, width: Math.min(1650, Math.max(0, wid
                     : t('salaries.salaryCalculationModal.title')}
                 </DialogTitle>
 
-                <div className="flex items-center gap-1.5 [&_button]:h-8 [&_button]:px-2.5" data-exclude-from-image="true">
+                <div className="flex flex-wrap items-center justify-end gap-1.5" data-exclude-from-image="true">
+                  {data && (
+                    <label
+                      className={`inline-flex min-h-8 shrink-0 items-center gap-2 rounded-md border px-2.5 text-xs font-semibold ${
+                        isReviewed && !isPayrollSheetError
+                          ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                          : 'border-slate-200 bg-slate-50 text-slate-600'
+                      } ${reviewDisabled ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'}`}
+                      aria-busy={isPayrollSheetFetching || reviewMutation.isPending}
+                    >
+                      <Checkbox
+                        checked={isReviewed}
+                        disabled={reviewDisabled}
+                        onCheckedChange={handleReviewChange}
+                        aria-label={isArabic ? 'مراجعة الراتب' : 'Salary reviewed'}
+                        className="data-[state=checked]:!border-emerald-600 data-[state=checked]:!bg-emerald-600"
+                      />
+                      <span aria-live="polite">{reviewLabel}</span>
+                    </label>
+                  )}
+                  <div className="flex items-center gap-1.5 [&_button]:h-8 [&_button]:px-2.5">
                   {view === 'summary' && (
                     <Button
                       variant="outline"
@@ -2114,6 +2228,7 @@ setSummaryBounds({ left: left + width / 2, width: Math.min(1650, Math.max(0, wid
                       </Button>
                     </>
                   )}
+                  </div>
                 </div>
               </div>
 
@@ -2261,11 +2376,29 @@ setSummaryBounds({ left: left + width / 2, width: Math.min(1650, Math.max(0, wid
                     </div>
                   )}
 
+
+              </div>
+            )}
+
+            {view === 'details' ? (
+              <SalaryCalculationDetailsView
+                data={sheetData}
+                penaltiesRows={penaltiesRows}
+                rewardsRows={rewardsRows}
+                isLoading={isPayrollSheetLoading && payrollSheetEnabled}
+                onBack={() => setView('summary')}
+              />
+            ) : (
+              renderContent()
+            )}
+
+            {view === 'summary' && data && (
+              <div className="mt-2 border-t border-slate-200 pt-2">
                 {findSalarySection('overview') ? (
                   <button
                     type="button"
                     onClick={() => handleGoToSection('overview')}
-                    className="focus-visible:ring-primary/40 flex w-full items-center gap-3 rounded-lg bg-[#F3F2FF] px-3 py-3 text-start transition-colors hover:bg-[#ebe9ff] focus-visible:ring-2 focus-visible:outline-none"
+                    className="focus-visible:ring-primary/40 flex w-full items-center gap-3 rounded-lg bg-[#F3F2FF] px-3 py-2 text-start transition-colors hover:bg-[#ebe9ff] focus-visible:ring-2 focus-visible:outline-none"
                     title={t('salaries.salaryCalculationModal.goToOverview', {
                       defaultValue: 'Go to Overview',
                     })}
@@ -2285,7 +2418,7 @@ setSummaryBounds({ left: left + width / 2, width: Math.min(1650, Math.max(0, wid
                     </div>
                   </button>
                 ) : (
-                  <div className="flex w-full items-center gap-3 rounded-lg bg-[#F3F2FF] px-3 py-1">
+                  <div className="flex w-full items-center gap-3 rounded-lg bg-[#F3F2FF] px-3 py-2">
                     <div className="bg-primary flex size-8 items-center justify-center rounded-md">
                       <Wallet className="h-5 w-5 text-white" />
                     </div>
@@ -2302,18 +2435,6 @@ setSummaryBounds({ left: left + width / 2, width: Math.min(1650, Math.max(0, wid
                   </div>
                 )}
               </div>
-            )}
-
-            {view === 'details' ? (
-              <SalaryCalculationDetailsView
-                data={sheetData}
-                penaltiesRows={penaltiesRows}
-                rewardsRows={rewardsRows}
-                isLoading={isPayrollSheetLoading && payrollSheetEnabled}
-                onBack={() => setView('summary')}
-              />
-            ) : (
-              renderContent()
             )}
           </div>
         </DialogContent>
