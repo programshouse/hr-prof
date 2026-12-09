@@ -1,3 +1,7 @@
+import { normalizeContractAllowances } from '@/features/employees/utils/contractAllowances';
+
+import { normalizeTrack } from '@/features/employees/utils/employeeTracks';
+
 function toNumberOrNull(value) {
   if (value === '' || value === null || value === undefined) return null;
   const n = Number(value);
@@ -235,6 +239,10 @@ export default function buildHireApplicantPayload(values = {}) {
 
       join_date: toDateOnly(employeeValues.join_date),
       end_date: toDateOnly(employeeValues.end_date),
+      national_id_expiry_date: toDateOnly(employeeValues.national_id_expiry_date),
+      insurance_start_date: toDateOnly(employeeValues.insurance_start_date),
+      track: normalizeTrack(employeeValues.track) || null,
+      contract_allowances: normalizeContractAllowances(employeeValues.contract_allowances),
 
       has_fingerprint: toBoolean(employeeValues.has_fingerprint) ? 1 : 0,
 

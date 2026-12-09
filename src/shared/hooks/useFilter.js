@@ -32,7 +32,8 @@ export function useFilter(
   filtersProp,
   onFiltersChangeProp,
   searchKey = 'keyword',
-  initialFilters = {}
+  initialFilters = {},
+  { syncUrl = true } = {}
 ) {
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -51,13 +52,13 @@ export function useFilter(
 
   const onFiltersChange = useCallback(
     (next) => {
-      setSearchParams(writeFiltersToParams(next), { replace: true });
+      if (syncUrl) setSearchParams(writeFiltersToParams(next), { replace: true });
 
       if (onFiltersChangeRef.current) {
         onFiltersChangeRef.current(next);
       }
     },
-    [setSearchParams]
+    [setSearchParams, syncUrl]
   );
 
   const externalSearchValue = filters?.[searchKey] || '';

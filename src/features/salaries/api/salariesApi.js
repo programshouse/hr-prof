@@ -41,6 +41,13 @@ export const salariesApi = {
       params.append('branch', filters.branch_id);
     }
 
+    // Laravel boolean query parameters: preserve false (0), omit All.
+    if ([true, 1, '1', 'true'].includes(filters.is_reviewed)) {
+      params.append('is_reviewed', '1');
+    } else if ([false, 0, '0', 'false'].includes(filters.is_reviewed)) {
+      params.append('is_reviewed', '0');
+    }
+
     const response = await axiosClient.get(
       `/salaries-employee-table?${params.toString()}`
     );

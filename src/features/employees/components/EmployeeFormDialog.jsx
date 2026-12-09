@@ -14,6 +14,8 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 
+import { mapContractAllowances, normalizeContractAllowances } from '../utils/contractAllowances';
+import { normalizeTrack } from '../utils/employeeTracks';
 import { employeeSchema } from '../schemas/employee.schema';
 import { useUpsertEmployee } from '../hooks/useUpsertEmployee';
 import { useUpdatePersonalData } from '../hooks/useUpdatePersonalData';
@@ -86,6 +88,7 @@ const STEP_FIELD_MAP = {
     'employee.leave_renewal_type',
     // 'employee.manager_id',
     'employee.has_fingerprint',
+    'employee.track',
     'employee.shift_id',
     'employee.join_date',
     'employee.end_date',
@@ -114,6 +117,8 @@ const STEP_FIELD_MAP = {
     'is_insured',
     'insurance_percentage',
     'insurance_salary',
+    'employee.insurance_start_date',
+    'employee.contract_allowances',
   ],
 };
 
@@ -175,6 +180,9 @@ const DEFAULT_VALUES = {
     join_date: '',
     end_date: '',
     national_id_expiry_date: '',
+    insurance_start_date: '',
+    track: '',
+    contract_allowances: [],
     part_time_mode: undefined,
     monthly_hours_required: '',
     monthly_work_days: '',
@@ -440,6 +448,9 @@ function mapPersonalDataApiToForm(apiData) {
       join_date: toDateOnly(apiEmployee.join_date),
       end_date: toDateOnly(apiEmployee.end_date),
       national_id_expiry_date: toDateOnly(apiEmployee.national_id_expiry_date),
+      insurance_start_date: toDateOnly(apiEmployee.insurance_start_date),
+      track: normalizeTrack(apiEmployee.track),
+      contract_allowances: mapContractAllowances(apiEmployee.contract_allowances ?? apiData?.contract_allowances),
       part_time_mode: isFreelancerHoursShift
         ? 'hours'
         : inferredEmploymentType === 'part_time'
@@ -506,6 +517,9 @@ function buildPayload(values) {
   };
 
   const emp = payload.employee || {};
+  emp.track = normalizeTrack(emp.track);
+  emp.insurance_start_date = toDateOnly(emp.insurance_start_date);
+  emp.contract_allowances = normalizeContractAllowances(emp.contract_allowances);
 
   payload.has_chronic_disease =
     payload.has_chronic_disease === true ||
@@ -758,6 +772,7 @@ const getStepFields = (stepConfig, getValues, setValue) => {
     'employee.leave_renewal_type',
       // 'employee.manager_id',
       'employee.has_fingerprint',
+    'employee.track',
       'employee.shift_id',
       'employee.join_date',
       'employee.end_date',
@@ -984,6 +999,10 @@ export default function EmployeeFormDialog({
         employee: {
           ...DEFAULT_VALUES.employee,
           ...(formValues.employee || {}),
+          track: normalizeTrack(formValues?.employee?.track),
+          national_id_expiry_date: toDateOnly(formValues?.employee?.national_id_expiry_date),
+          insurance_start_date: toDateOnly(formValues?.employee?.insurance_start_date),
+          contract_allowances: mapContractAllowances(formValues?.employee?.contract_allowances),
           department_id:
             formValues?.employee?.department_id === '' ||
             formValues?.employee?.department_id == null
@@ -1035,6 +1054,19 @@ export default function EmployeeFormDialog({
   ]);
 
   const saveEmployee = async (values, { closeAfterSave = true } = {}) => {
+    for (const [field, stepId] of [
+      ['employee.national_id_expiry_date', 'personal'],
+      ['employee.contract_allowances', 'salary'],
+      ['employee.insurance_start_date', 'salary'],
+    ]) {
+      if (!(await trigger(field))) {
+        const stepIndex = visibleSteps.findIndex((step) => step.id === stepId);
+        if (stepIndex >= 0) setCurrentStep(stepIndex + 1);
+        setStep9TriedSubmit(true);
+        return;
+      }
+    }
+
     if (!values.employee.position_id && values.position_applied_for_id) {
       values.employee.position_id = Number(values.position_applied_for_id);
     }
@@ -1120,6 +1152,9 @@ export default function EmployeeFormDialog({
         id: personalDataId,
         values: payload,
         clearTaskManagers,
+        clearContractAllowances:
+          (formValues?.employee?.contract_allowances?.length || 0) > 0 &&
+          payload.employee.contract_allowances.length === 0,
       });
 
       toast.success(result?.message || 'Employee updated successfully');

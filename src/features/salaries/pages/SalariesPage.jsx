@@ -236,6 +236,9 @@ export default function SalariesPage() {
       searchParams.get(
         'branch_id'
       ) || '',
+
+    is_reviewed: ['1', '0'].includes(searchParams.get('is_reviewed'))
+      ? searchParams.get('is_reviewed') : '',
   }));
 
   /**
@@ -244,9 +247,9 @@ export default function SalariesPage() {
   const handleFiltersChange = (
     newFilters
   ) => {
-    setFilters(
-      newFilters
-    );
+    // The shared filter hook includes page: 1; pagination is owned here.
+    const { page: _page, ...nextFilters } = newFilters;
+    setFilters(nextFilters);
 
     setCurrentPage(1);
 
@@ -591,9 +594,11 @@ export default function SalariesPage() {
       );
     }
 
-    setSearchParams(
-      params
-    );
+    if (['1', '0'].includes(filters.is_reviewed)) {
+      params.set('is_reviewed', filters.is_reviewed);
+    }
+
+    setSearchParams(params);
   }, [
     month,
     year,

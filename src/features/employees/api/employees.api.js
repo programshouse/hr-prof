@@ -72,7 +72,7 @@ getEmployees: async (params = {}) => {
     return response.data?.data;
   },
 
-  updatePersonalData: async ({ id, values, clearTaskManagers = false }) => {
+  updatePersonalData: async ({ id, values, clearTaskManagers = false, clearContractAllowances = false }) => {
     const formData = buildEmployeeFormData(values);
     formData.append('_method', 'PATCH');
 
@@ -80,11 +80,15 @@ getEmployees: async (params = {}) => {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
 
-    if (clearTaskManagers) {
+    if (clearTaskManagers || clearContractAllowances) {
       await axiosClient.patch(`/personal-data/${id}`, {
         employee: {
           code: formData.get('employee[code]'),
-          task_manager: [],
+          ...(clearTaskManagers ? { task_manager: [] } : {}),
+          ...(clearContractAllowances ? {
+            contract_allowances: [],
+            national_id_expiry_date: formData.get('employee[national_id_expiry_date]'),
+          } : {}),
         },
       }, {
         headers: { 'Content-Type': 'application/json' },

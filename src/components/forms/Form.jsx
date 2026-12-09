@@ -19,7 +19,7 @@ export function FormField({ name, label, description, children, required }) {
     formState: { errors },
   } = useFormContext();
 
-  const error = errors[name];
+  const error = name.split('.').reduce((current, key) => current?.[key], errors);
 
   return (
     <Controller
@@ -47,7 +47,7 @@ export function ErrorText({ name }) {
     formState: { errors },
   } = useFormContext();
 
-  const error = errors[name];
+  const error = name.split('.').reduce((current, key) => current?.[key], errors);
 
   if (!error) return null;
 

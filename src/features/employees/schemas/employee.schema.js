@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { EMPLOYEE_TRACKS } from '../utils/employeeTracks';
 import { requiredString, email, phone, optionalString } from '@/lib/zodUtils';
 
 /* ---------------------------------------------
@@ -281,7 +282,30 @@ const employeeInnerSchema = z
 
     join_date: dateString,
     end_date: optionalDateString,
-    national_id_expiry_date: optionalDateString,
+    national_id_expiry_date: z.preprocess(
+      (value) => value == null ? '' : value instanceof Date ? value.toISOString().slice(0, 10) : value,
+      z.string().min(1, 'National ID expiry date is required').refine(
+        (value) => /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+          !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value,
+        'Enter a valid National ID expiry date'
+      )
+    ),
+    insurance_start_date: z.preprocess(
+      (value) => value == null ? '' : value instanceof Date ? value.toISOString().slice(0, 10) : value,
+      z.string().refine((value) => value === '' || (
+        /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) &&
+        new Date(value).toISOString().slice(0, 10) === value
+      ), 'Enter a valid insurance start date')
+    ).optional(),
+    track: z.enum(['', ...EMPLOYEE_TRACKS]).default(''),
+    contract_allowances: z.array(z.object({
+      type: z.string().trim().min(1, 'Allowance type is required'),
+      amount: z.preprocess(
+        (value) => value === '' || value == null ? undefined : Number(value),
+        z.number().min(0, 'Amount must be non-negative')
+      ),
+      notes: z.string().nullable().optional(),
+    })).default([]),
 
     part_time_mode: z.enum(['hours', 'days', 'monthly_days']).optional(),
     monthly_hours_required: hoursNumber,

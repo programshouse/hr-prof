@@ -2,6 +2,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import StepSection from './StepSection';
+import { EMPLOYEE_TRACKS } from '../../utils/employeeTracks';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -972,6 +973,27 @@ export default function StepEmploymentDetails({ register, setValue, watch, error
               {employeeErrors.has_fingerprint.message || t('employees.form.fingerprintRequired')}
             </p>
           )}
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="employee_track">{t('employees.form.track')}</Label>
+          <Select
+            value={watch('employee.track') || ''}
+            onValueChange={(value) => setValue('employee.track', value === '__none__' ? '' : value, {
+              shouldDirty: true, shouldValidate: true,
+            })}
+          >
+            <SelectTrigger id="employee_track" className="h-9 text-sm">
+              <SelectValue placeholder={t('employees.form.selectTrack')} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__none__">{t('employees.form.noTrack')}</SelectItem>
+              {EMPLOYEE_TRACKS.map((track) => (
+                <SelectItem key={track} value={track}>{track}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {employeeErrors.track && <p className="text-xs text-red-500">{employeeErrors.track.message}</p>}
         </div>
 
         {/* Shift */}

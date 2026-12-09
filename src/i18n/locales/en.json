@@ -1042,6 +1042,17 @@
       },
       "percentagePlaceholder": "e.g. 40",
       "salaryPaymentDayIsRequired": "Salary payment day is required",
+      "track": "Track",
+      "selectTrack": "Select Track",
+      "noTrack": "No track",
+      "insuranceStartDate": "Insurance Start Date",
+      "contractAllowances": "Contract Allowances",
+      "addContractAllowance": "Add Allowance",
+      "noContractAllowances": "No contract allowances",
+      "contractAllowanceType": "Type",
+      "contractAllowanceAmount": "Amount",
+      "contractAllowanceNotes": "Notes",
+      "removeContractAllowance": "Remove allowance",
       "nationalIdExpiryDate": "National ID Expiry Date"
     },
     "employeeCard": {
@@ -3501,6 +3512,7 @@
   },
   "salaries": {
     "reviewStatus": {
+      "all": "All Review Statuses",
       "title": "Review Status",
       "reviewed": "Reviewed",
       "notReviewed": "Not reviewed",

@@ -143,7 +143,9 @@ export default function SalariesFilters({
   const { searchTerm, handleSearchChange, handleChange, handleReset } = useFilter(
     filters,
     onFiltersChange,
-    'search'
+    'search',
+    {},
+    { syncUrl: false }
   );
 
   const hasAnyFilter =
@@ -151,7 +153,8 @@ export default function SalariesFilters({
     filters.shift_id ||
     filters.position_id ||
     filters.department_id ||
-    filters.branch_id;
+    filters.branch_id ||
+    ['1', '0'].includes(filters.is_reviewed);
 
   return (
     <div className="flex flex-col gap-3">
@@ -216,6 +219,23 @@ export default function SalariesFilters({
                 placeholder={t('salaries.branch')}
                 allOption={t('salaries.allBranches')}
               />
+            </div>
+
+            <div className="w-full xl:w-[170px]">
+              <Select
+                dir={isRTL ? 'rtl' : 'ltr'}
+                value={filters.is_reviewed || 'all'}
+                onValueChange={(value) => handleChange('is_reviewed', value)}
+              >
+                <SelectTrigger className="h-10 w-full border-slate-200 bg-white text-sm text-slate-600 shadow-sm">
+                  <SelectValue placeholder={t('salaries.reviewStatus.title')} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">{t('salaries.reviewStatus.all')}</SelectItem>
+                  <SelectItem value="1">{t('salaries.reviewStatus.reviewed')}</SelectItem>
+                  <SelectItem value="0">{t('salaries.reviewStatus.notReviewed')}</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
 
             {hasAnyFilter && (

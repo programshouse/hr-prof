@@ -1080,6 +1080,17 @@
         "friday": "الجمعة"
       },
       "salaryPaymentDayIsRequired": "يوم دفع الراتب مطلوب",
+      "track": "المسار",
+      "selectTrack": "اختر المسار",
+      "noTrack": "بدون مسار",
+      "insuranceStartDate": "تاريخ بداية التأمين",
+      "contractAllowances": "بدلات العقد",
+      "addContractAllowance": "إضافة بدل",
+      "noContractAllowances": "لا توجد بدلات للعقد",
+      "contractAllowanceType": "النوع",
+      "contractAllowanceAmount": "المبلغ",
+      "contractAllowanceNotes": "ملاحظات",
+      "removeContractAllowance": "حذف البدل",
       "nationalIdExpiryDate": "تاريخ انتهاء الرقم القومي"
     },
     "employeeCard": {
@@ -3601,6 +3612,7 @@
   },
   "salaries": {
     "reviewStatus": {
+      "all": "كل حالات المراجعة",
       "title": "حالة المراجعة",
       "reviewed": "تمت المراجعة",
       "notReviewed": "لم تتم المراجعة",

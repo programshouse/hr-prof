@@ -1,5 +1,7 @@
 // src/features/employees/utils/mapApplicantToEmployeeForm.js
 
+import { normalizeTrack } from './employeeTracks';
+
 function normalizeBool(value) {
   return value === true || value === 1 || value === '1' || value === 'true';
 }
@@ -154,6 +156,10 @@ export default function mapApplicantToEmployeeForm(applicant = {}) {
 
     employee: {
       applicant_id: applicant.id ?? null,
+      national_id_expiry_date: toDateOnly(applicant?.employee?.national_id_expiry_date ?? applicant?.national_id_expiry_date),
+      insurance_start_date: toDateOnly(applicant?.employee?.insurance_start_date),
+      track: normalizeTrack(applicant?.employee?.track),
+      contract_allowances: Array.isArray(applicant?.employee?.contract_allowances) ? applicant.employee.contract_allowances : [],
 
       code: safeString(applicant?.employee?.code),
       department_id: toNumberOrEmpty(applicant?.employee?.department_id),

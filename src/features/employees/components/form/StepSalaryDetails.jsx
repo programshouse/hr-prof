@@ -472,6 +472,11 @@ export default function StepSalaryDetails({
     name: 'employee.custom_kpis',
   });
 
+  const { fields: allowanceFields, append: appendAllowance, remove: removeAllowance } = useFieldArray({
+    control,
+    name: 'employee.contract_allowances',
+  });
+
   const salaryType = watch('employee.salary_type') || 'single';
   const salaryDetails = watch('employee.salary_details') || [];
 
@@ -686,6 +691,48 @@ export default function StepSalaryDetails({
           isInsured={isInsured}
           renderRootError={renderRootError}
         />
+
+        <div className="space-y-1.5">
+          <Label htmlFor="insurance_start_date">{t('employees.form.insuranceStartDate')}</Label>
+          <Input id="insurance_start_date" type="date" className="h-9 text-sm"
+            {...register('employee.insurance_start_date')} />
+          {renderEmployeeError('insurance_start_date')}
+        </div>
+
+        <section className="col-span-full space-y-3 rounded-lg border p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Label>{t('employees.form.contractAllowances')}</Label>
+            <Button type="button" variant="outline" size="sm"
+              onClick={() => appendAllowance({ type: '', amount: '', notes: '' })}>
+              <Plus className="size-4" /> {t('employees.form.addContractAllowance')}
+            </Button>
+          </div>
+          {allowanceFields.length === 0 && <p className="text-sm text-slate-500">{t('employees.form.noContractAllowances')}</p>}
+          {allowanceFields.map((field, index) => (
+            <div key={field.id} className="grid grid-cols-1 items-start gap-2 rounded-md border p-3 sm:grid-cols-[1fr_1fr_2fr_auto]">
+              <div className="space-y-1.5">
+                <Label required htmlFor={`allowance-type-${index}`}>{t('employees.form.contractAllowanceType')}</Label>
+                <Input id={`allowance-type-${index}`} className="h-9 text-sm"
+                  {...register(`employee.contract_allowances.${index}.type`)} />
+                {errors?.employee?.contract_allowances?.[index]?.type && <p className="text-xs text-red-500">{errors.employee.contract_allowances[index].type.message}</p>}
+              </div>
+              <div className="space-y-1.5">
+                <Label required htmlFor={`allowance-amount-${index}`}>{t('employees.form.contractAllowanceAmount')}</Label>
+                <Input id={`allowance-amount-${index}`} type="number" min="0" step="0.01" className="h-9 text-sm"
+                  {...register(`employee.contract_allowances.${index}.amount`)} />
+                {errors?.employee?.contract_allowances?.[index]?.amount && <p className="text-xs text-red-500">{errors.employee.contract_allowances[index].amount.message}</p>}
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor={`allowance-notes-${index}`}>{t('employees.form.contractAllowanceNotes')}</Label>
+                <Input id={`allowance-notes-${index}`} className="h-9 text-sm"
+                  {...register(`employee.contract_allowances.${index}.notes`)} />
+              </div>
+              <Button type="button" variant="outline" size="icon" className="mt-5 text-red-600"
+                aria-label={t('employees.form.removeContractAllowance')}
+                onClick={() => removeAllowance(index)}><Trash2 className="size-4" /></Button>
+            </div>
+          ))}
+        </section>
 
         <div className="space-y-1.5">
           <Label>{t('employees.form.commissionPercentage')}</Label>

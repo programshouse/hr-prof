@@ -170,6 +170,10 @@ export function buildEmployeeFormData(values) {
       return;
     }
 
+    if (data === null && /^employee\[contract_allowances\]\[\d+\]\[notes\]$/.test(parentKey || '')) {
+      formData.append(parentKey, '');
+      return;
+    }
     if (data === undefined || data === null) return;
 
     let value = data;

@@ -155,6 +155,7 @@ export default function StepPersonalInfo({ setValue, watch }) {
         <FormField
           name="employee.national_id_expiry_date"
           label={t('employees.form.nationalIdExpiryDate', 'National ID Expiry Date')}
+          required
         >
           {({ field }) => (
             <Input
