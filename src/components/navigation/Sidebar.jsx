@@ -52,6 +52,7 @@ import { Button } from '@/components/ui/button';
 import { useAuthStore } from '@/services/auth/auth.store';
 import {
   ASSETS_ROUTE_PERMISSIONS,
+  EXPIRY_ROUTE_PERMISSIONS,
   EMPLOYEE_ASSETS_ROUTE_PERMISSIONS,
   hasItemPermission,
   toBooleanFlag,
@@ -384,38 +385,11 @@ const getHiringGroup = (t) => ({
  * Expiry Group
  * ======================================================= */
 
-const getExpiryGroup = (t) => ({
+const getExpiryMenuItem = (t) => ({
+  path: '/expiry-dates',
   label: t('navigation.expiry', 'Expiry'),
-
   icon: CalendarClock,
-
-  children: [
-    {
-      path: '/expiring-national-ids',
-      label: t('navigation.expiryDate', 'Expiry Date'),
-      icon: FileUser,
-      permissions: [
-        'employees.expiring_national_ids',
-        'expiring_national_ids.*',
-        'expiring_national_ids.index',
-        'national_ids.*',
-        'expiry.*',
-      ],
-    },
-
-    {
-      path: '/expiring-contracts',
-      label: t('navigation.contract', 'Contract'),
-      icon: FileText,
-      permissions: [
-        'employees.expiring_contracts',
-        'expiring_contracts.*',
-        'expiring_contracts.index',
-        'contracts.*',
-        'expiry.*',
-      ],
-    },
-  ],
+  permissions: EXPIRY_ROUTE_PERMISSIONS,
 });
 
 /* =========================================================
@@ -1404,7 +1378,7 @@ export function Sidebar() {
 
   const hiringGroup = filterGroup(rawHiringGroup);
 
-  const expiryGroup = filterGroup(getExpiryGroup(t));
+  const expiryMenuItem = getExpiryMenuItem(t);
 
   const structureGroup = filterGroup(getStructureGroup(t));
 
@@ -1456,7 +1430,7 @@ export function Sidebar() {
 
   /* ================= Group active ================= */
 
-  const isExpiryActive = groupIsActive(expiryGroup);
+  const isExpiryActive = isPathActive(location.pathname, expiryMenuItem.path);
 
   const isHiringActive = groupIsActive(hiringGroup);
 
@@ -1487,8 +1461,6 @@ export function Sidebar() {
   const isAssetsActive = assetsGroup.children.some(assetsActiveCheck);
 
   /* ================= Open state ================= */
-
-  const [expiryOpen, setExpiryOpen] = useState(() => isExpiryActive);
 
   const [salaryDetailsOpen, setSalaryDetailsOpen] = useState(
     () => isSalaryDetailsActive,
@@ -1811,15 +1783,15 @@ export function Sidebar() {
 
               {/* Expiry */}
 
-              {expiryGroup.children.length > 0 && (
-                <SidebarGroup
-                  group={expiryGroup}
-                  open={expiryOpen}
-                  setOpen={setExpiryOpen}
+              {hasItemPermission(expiryMenuItem.permissions, permissions, isSuperAdmin) && (
+                <SidebarLink
+                  to={expiryMenuItem.path}
+                  icon={expiryMenuItem.icon}
+                  label={expiryMenuItem.label}
                   isActive={isExpiryActive}
                   sidebarCollapsed={sidebarCollapsed}
+                  isMobile={isMobile}
                   isRTL={isRTL}
-                  location={location}
                 />
               )}
 

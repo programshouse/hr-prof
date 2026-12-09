@@ -179,6 +179,7 @@ export function useEmployeeDetails() {
     detailsData,
     salaryData,
     updateEmployeeProfile,
+    refreshProfile: () => getEmployeeProfile(id),
     shifts,
     positions,
     dateFilters,

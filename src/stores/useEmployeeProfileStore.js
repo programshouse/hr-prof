@@ -29,7 +29,18 @@ export const useEmployeeProfileStore = create((set) => ({
       await queryClient.invalidateQueries({ queryKey: ['employeeProfile', id] });
 
       const res = await employeeProfileApi.getEmployeeProfile(id);
-      const employeeData = res?.data?.employee || res?.data || res;
+      const payload = res?.data ?? res;
+      const employeeData = payload?.employee ? { ...payload.employee } : payload;
+      // Some personal-data responses keep contract allowances beside employee.
+      // Preserve these fields when unwrapping without overriding explicit nulls.
+      if (payload?.employee) {
+        for (const key of ['track', 'insurance_start_date', 'contract_allowances', 'contractAllowances']) {
+          if (!Object.prototype.hasOwnProperty.call(employeeData, key) &&
+              Object.prototype.hasOwnProperty.call(payload, key)) {
+            employeeData[key] = payload[key];
+          }
+        }
+      }
 
       set({
         profile: employeeData,

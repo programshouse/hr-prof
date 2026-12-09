@@ -1,10 +1,11 @@
 // src/routes/index.routes.jsx
 
-import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { createBrowserRouter, Navigate, useLocation } from 'react-router-dom';
 
 import { AuthGuard, GuestGuard, SuperAdminGuard, EmployeeAreaGuard, PermissionGuard } from './guards';
 import {
   ASSETS_ROUTE_PERMISSIONS,
+  EXPIRY_ROUTE_PERMISSIONS,
   EMPLOYEE_ASSETS_ROUTE_PERMISSIONS,
 } from '@/lib/permissions';
 
@@ -29,8 +30,15 @@ const LoginPage = lazy(() => import('@/features/pages/LoginPage'));
 const SsoLogin = lazy(() => import('@/features/auth/SsoLogin'));
 
 const DashboardPage = lazy(() => import('@/features/dashboard/pages/DashboardPage'));
-const ExpiringContractsPage = lazy(() => import('@/features/dashboard/pages/ExpiringContractsPage'));
-const ExpiringNationalIdsPage = lazy(() => import('@/features/dashboard/pages/ExpiringNationalIdsPage'));
+const ExpiryDatesPage = lazy(() => import('@/features/dashboard/pages/ExpiryDatesPage'));
+
+// Preserve existing dashboard, notification and bookmarked links, including employee highlights.
+function ExpiryRedirect({ tab }) {
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+  params.set('tab', tab);
+  return <Navigate to={{ pathname: '/expiry-dates', search: `?${params.toString()}`, hash: location.hash }} replace />;
+}
 
 const EmployeesListPage = lazy(() => import('@/features/employees/pages/EmployeesListPage'));
 
@@ -296,9 +304,16 @@ export const router = createBrowserRouter([
             errorElement: <ErrorBoundary />,
             children: [
               { path: '/', element: <DashboardPage /> },
-              { path: '/expiry-dates', element: <Navigate to="/expiring-contracts" replace /> },
-              { path: '/expiring-contracts', element: <ExpiringContractsPage /> },
-              { path: '/expiring-national-ids', element: <ExpiringNationalIdsPage /> },
+              {
+                path: '/expiry-dates',
+                element: (
+                  <PermissionGuard permission={EXPIRY_ROUTE_PERMISSIONS}>
+                    <ExpiryDatesPage />
+                  </PermissionGuard>
+                ),
+              },
+              { path: '/expiring-contracts', element: <ExpiryRedirect tab="contracts" /> },
+              { path: '/expiring-national-ids', element: <ExpiryRedirect tab="nationalIds" /> },
 
               { path: '/employees', element: <EmployeesListPage /> },
               { path: '/employees/inactive', element: <InactiveEmployeesPage /> },

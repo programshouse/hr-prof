@@ -285,6 +285,7 @@ export const prepareDetailsData = (
     managerName: emp.manager || '',
     task_manager: normalizeIdArray(emp.task_manager),
 
+    track: emp.track ?? emp.work?.track ?? '',
     position_id: emp.position_id || '',
     positionName:
       resolvePositionDisplayName({ ...emp, position }, { preferArabic, positions }) ||
@@ -383,9 +384,17 @@ export const prepareDetailsData = (
      SALARY SECTION
   ============================================== */
   const rawSalaryType = emp.salary_type || 'fixed';
+  const allowanceRows = emp.contract_allowances ?? emp.contractAllowances ?? emp.salary?.contract_allowances;
+  const contractAllowances = Array.isArray(allowanceRows) ? allowanceRows : [];
+  const allowancesTotal = emp.allowances_total ?? emp.salary?.allowances_total ??
+    profile?.data?.allowances_total ?? profile?.allowances_total ??
+    contractAllowances.reduce((total, item) => total + (Number(item?.amount) || 0), 0);
 
   const salary = {
     type: String(rawSalaryType),
+    insurance_start_date: String(emp.insurance_start_date ?? emp.salary?.insurance_start_date ?? '').slice(0, 10),
+    contract_allowances: contractAllowances,
+    allowances_total: allowancesTotal,
 
     // ✅ like base salary: keep as string formatted to 2 decimals
     net: (Number(emp.base_salary ?? 0)).toFixed(2),

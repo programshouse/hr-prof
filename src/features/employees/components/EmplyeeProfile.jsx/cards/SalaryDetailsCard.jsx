@@ -252,6 +252,39 @@ export default function SalaryDetailsCard({ salary = {}, employee = {}, isEditin
         },
 
         {
+          label: t('employees.form.insuranceStartDate'),
+          field: 'insurance_start_date',
+          value: salary.insurance_start_date || '',
+          editable: false,
+        },
+        {
+          label: t('employees.form.contractAllowances'),
+          field: 'contract_allowances',
+          customRender: () => {
+            const allowances = Array.isArray(salary.contract_allowances) ? salary.contract_allowances : [];
+            return (
+              <div className="space-y-2 rounded-lg border border-slate-200 p-2">
+                <div className="flex items-center justify-between gap-2 font-medium">
+                  <span>{t('employees.form.totalAllowances', { defaultValue: 'Total Allowances' })}</span>
+                  <span className="text-primary tabular-nums">
+                    {format2(salary.allowances_total)}
+                  </span>
+                </div>
+                <div className="text-xs font-medium text-slate-500">{t('employees.form.contractAllowances')}</div>
+                {allowances.length ? allowances.map((item, index) => (
+                  <div key={item?.id ?? index} className="border-t border-slate-100 pt-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="min-w-0 break-words">{item?.type || '--'}</span>
+                      <span className="shrink-0 font-semibold text-primary tabular-nums">{format2(item?.amount)}</span>
+                    </div>
+                    {item?.notes && <p className="mt-1 break-words text-xs font-normal text-slate-500">{item.notes}</p>}
+                  </div>
+                )) : <p className="text-xs font-normal text-slate-500">{t('employees.form.noContractAllowances')}</p>}
+              </div>
+            );
+          },
+        },
+        {
           label: t('employees.profile.details.salary.salaryMethod'),
           field: 'salary_method',
           customRender: () => {

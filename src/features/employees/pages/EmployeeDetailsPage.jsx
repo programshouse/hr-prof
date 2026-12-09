@@ -65,6 +65,7 @@ export default function EmployeeDetailsPage() {
     isProfileReady,
     isNotFound,
     detailsData,
+    refreshProfile,
     salaryData,
     shifts,
     positions,
@@ -130,6 +131,7 @@ export default function EmployeeDetailsPage() {
         field(t('employees.profile.details.work.department', 'Department'), work.departmentName),
         field(t('employees.profile.details.work.branch', 'Branch'), work.branchName),
         field(t('employees.profile.details.work.position', 'Position'), work.positionName),
+        field(t('employees.form.track'), work.track),
         field(t('employees.profile.details.work.manager', 'Manager'), work.managerName),
         field(t('employees.profile.details.work.shift', 'Shift'), work.shiftName),
         field(t('employees.profile.details.joiningDate', 'Joining Date'), contract.startDate),
@@ -209,6 +211,11 @@ export default function EmployeeDetailsPage() {
         field(t('employees.profile.details.salary.kpi', 'KPI'), salary.kpi),
         field(t('employees.profile.details.salary.commission', 'Commission'), salary.commission),
         field(t('employees.profile.details.salary.paymentMethod', 'Payment Method'), salary.salary_method),
+        field(t('employees.form.insuranceStartDate'), salary.insurance_start_date),
+        field(t('employees.form.totalAllowances', { defaultValue: 'Total Allowances' }), salary.allowances_total),
+        field(t('employees.form.contractAllowances'), (salary.contract_allowances || []).map((item) =>
+          [item?.type, item?.amount, item?.notes].filter((value) => value != null && value !== '').join(' — ')
+        )),
       ]),
     ];
 
@@ -465,6 +472,7 @@ export default function EmployeeDetailsPage() {
           if (!v) setEditFormData(null);
         }}
         employee={editFormData}
+        onSuccess={() => refreshProfile().catch(() => {})}
       />
 
       <div className="flex w-full flex-col gap-3">

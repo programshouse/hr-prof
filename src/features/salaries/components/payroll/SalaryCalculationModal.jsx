@@ -498,6 +498,12 @@ setSummaryBounds({ left: left + width / 2, width: Math.min(1650, Math.max(0, wid
     data?.position
   );
 
+  // The payroll-sheet employee is authoritative, including an explicitly null track.
+  const trackSource = Object.prototype.hasOwnProperty.call(payrollEmployee, 'track')
+    ? payrollEmployee.track
+    : employee?.track ?? employeeDetailsData?.track ?? employeeMasterRow?.track;
+  const employeeTrack = typeof trackSource === 'string' ? trackSource.trim() : '';
+
   const employeeDepartment = getDisplayValue(
     employee?.department ??
     employee?.department_name ??
@@ -1316,7 +1322,7 @@ setSummaryBounds({ left: left + width / 2, width: Math.min(1650, Math.max(0, wid
     {
       id: 'kpi',
       label: t('salaries.salaryCalculationModal.items.kpi', { defaultValue: 'KPI' }),
-      value: `${kpiPercentageHuman} (${formatApiDisplayValue(kpi?.payout ?? data?.kpi_payout ?? header?.kpi_payout ?? kpiPayout)})`,
+      value: `${formatApiDisplayValue(kpi?.payout ?? data?.kpi_payout ?? header?.kpi_payout ?? kpiPayout)} (${kpiPercentageHuman})`,
       color: 'text-emerald-600',
       isText: true,
       sectionKey: 'kpi',
@@ -1348,7 +1354,7 @@ setSummaryBounds({ left: left + width / 2, width: Math.min(1650, Math.max(0, wid
       id: 'commission',
       label: t('salaries.salaryCalculationModal.items.commission'),
       value: employeeCommissionPercentage
-        ? `${employeeCommissionPercentage} (${formatApiDisplayValue(data?.additions_breakdown?.commission_total ?? additions_breakdown?.commission_total)})`
+        ? `${formatApiDisplayValue(data?.additions_breakdown?.commission_total ?? additions_breakdown?.commission_total)} (${employeeCommissionPercentage})`
         : (data?.additions_breakdown?.commission_total ?? additions_breakdown?.commission_total),
       color: 'text-emerald-600',
       ...(employeeCommissionPercentage ? { isText: true } : {}),
@@ -1603,6 +1609,10 @@ setSummaryBounds({ left: left + width / 2, width: Math.min(1650, Math.max(0, wid
         label: t('salaries.exportColumns.position', { defaultValue: 'Position' }),
         value: employeePosition || '--',
       },
+      ...(employeeTrack ? [{
+        label: t('employees.form.track', { defaultValue: 'Track' }),
+        value: employeeTrack,
+      }] : []),
       {
         label: t('salaries.exportColumns.department', {
           defaultValue: 'Department',
@@ -2357,7 +2367,7 @@ setSummaryBounds({ left: left + width / 2, width: Math.min(1650, Math.max(0, wid
 
             {view === 'summary' && (
               <div className="mt-1.5 space-y-1.5">
-                {(employeePosition ||
+                {(employeePosition || employeeTrack ||
                   employeeDepartment ||
                   employeeShiftDisplay ||
                   employeeBranch) && (
@@ -2368,6 +2378,13 @@ setSummaryBounds({ left: left + width / 2, width: Math.min(1650, Math.max(0, wid
                             defaultValue: 'Position',
                           })}
                           : <strong className="text-slate-700">{employeePosition}</strong>
+                        </span>
+                      )}
+
+                      {employeeTrack && (
+                        <span>
+                          {t('employees.form.track', { defaultValue: 'Track' })}
+                          : <strong className="text-slate-700">{employeeTrack}</strong>
                         </span>
                       )}
 

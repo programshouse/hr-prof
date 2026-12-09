@@ -603,6 +603,12 @@ export default function WorkDetailsCard({
         },
 
         {
+          label: t('employees.form.track'),
+          field: 'track',
+          value: work.track || '',
+          editable: false,
+        },
+        {
           label: t('employees.profile.details.work.position'),
           field: 'position_id',
           customRender: () => {

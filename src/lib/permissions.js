@@ -110,6 +110,26 @@ export function hasItemPermission(
   });
 }
 
+export const NATIONAL_ID_EXPIRY_PERMISSIONS = [
+  'employees.expiring_national_ids',
+  'expiring_national_ids.*',
+  'expiring_national_ids.index',
+  'national_ids.*',
+  'expiry.*',
+];
+
+export const CONTRACT_EXPIRY_PERMISSIONS = [
+  'employees.expiring_contracts',
+  'expiring_contracts.*',
+  'expiring_contracts.index',
+  'contracts.*',
+  'expiry.*',
+];
+
+export const EXPIRY_ROUTE_PERMISSIONS = [
+  ...new Set([...NATIONAL_ID_EXPIRY_PERMISSIONS, ...CONTRACT_EXPIRY_PERMISSIONS]),
+];
+
 export const ASSETS_ROUTE_PERMISSIONS = ['assets.index'];
 
 export const EMPLOYEE_ASSETS_ROUTE_PERMISSIONS = ['employee_assets.index'];
@@ -201,9 +221,9 @@ export const ROUTE_PERMISSIONS = [
   { path: '/departments-list', perms: ['departments.index'] },
   { path: '/departments/report', perms: ['departments.index'] },
   { path: '/departments', perms: ['departments.index'] },
-  { path: '/expiring-national-ids', perms: ['employees.expiring_national_ids'] },
-  { path: '/expiring-contracts', perms: ['employees.expiring_contracts'] },
-  { path: '/expiry-dates', perms: ['employees.expiring_national_ids', 'employees.expiring_contracts'] },
+  { path: '/expiry-dates', perms: EXPIRY_ROUTE_PERMISSIONS },
+  { path: '/expiring-national-ids', perms: NATIONAL_ID_EXPIRY_PERMISSIONS },
+  { path: '/expiring-contracts', perms: CONTRACT_EXPIRY_PERMISSIONS },
   { path: '/daily-report', perms: ['attendances.reports'] },
   { path: '/attendance', perms: ['attendances.index'] },
   { path: '/overview', perms: ['attendances.index'] },

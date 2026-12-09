@@ -41,6 +41,7 @@ const PATH_SEGMENT_OVERRIDES = {
   'departments/report': 'navigation.departments',
   'positions/report': 'navigation.positions',
   'permissions/management': 'navigation.permissionManagement',
+  'expiry-dates': 'navigation.expiry',
   'salary-updates': 'navigation.salaryUpdates',
   'salary-sheet': 'navigation.salarySheet',
   'accountant-sheet': 'navigation.accountantSheet',

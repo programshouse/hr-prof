@@ -265,8 +265,8 @@ function FilterDateRangePicker({
           <CalendarIcon className="me-2 size-4" />
 
           {
-            fromValue && toValue
-              ? `${fromValue} → ${toValue}`
+            fromValue || toValue
+              ? `${fromValue || '—'} → ${toValue || '—'}`
               : placeholder
           }
 
@@ -294,6 +294,7 @@ function FilterDateRangePicker({
               mode="single"
 
               selected={fromDate}
+              disabled={toDate ? { after: toDate } : undefined}
 
               onSelect={(date) =>
                 onChange(
@@ -321,6 +322,7 @@ function FilterDateRangePicker({
               mode="single"
 
               selected={toDate}
+              disabled={fromDate ? { before: fromDate } : undefined}
 
               onSelect={(date) =>
                 onChange(
@@ -353,6 +355,8 @@ function FilterDateRangePicker({
   showStatus = false,
   hideType = false,
   hideDateFilters = false,
+  showNationalIdExpiryFilter = false,
+  syncUrl = true,
 }) {
 
   const { t, i18n } = useTranslation();
@@ -367,7 +371,9 @@ function FilterDateRangePicker({
   } = useFilter(
     filters,
     onFiltersChange,
-    'search'
+    'search',
+    {},
+    { syncUrl }
   );
 
 
@@ -448,7 +454,11 @@ function FilterDateRangePicker({
         isActive(filters.join_date_from) ||
         isActive(filters.join_date_to) ||
         isActive(filters.end_date_from) ||
-        isActive(filters.end_date_to)
+        isActive(filters.end_date_to) ||
+        (showNationalIdExpiryFilter && (
+          isActive(filters.national_id_expiry_from) ||
+          isActive(filters.national_id_expiry_to)
+        ))
       ))
 
   );
@@ -475,6 +485,11 @@ function FilterDateRangePicker({
 
       end_date_from: '',
       end_date_to: '',
+
+      ...(showNationalIdExpiryFilter && {
+        national_id_expiry_from: '',
+        national_id_expiry_to: '',
+      }),
 
       ...(showStatus && {
         is_active: '',
@@ -788,6 +803,19 @@ function FilterDateRangePicker({
             </div>
 
 
+            {showNationalIdExpiryFilter && (
+              <div className="w-full max-w-[260px]">
+                <FilterDateRangePicker
+                  fromValue={filters.national_id_expiry_from}
+                  toValue={filters.national_id_expiry_to}
+                  placeholder={t('employees.form.nationalIdExpiryDate')}
+                  isRTL={isRTL}
+                  onChange={(type, value) =>
+                    handleDateRangeChange(type, value, 'national_id_expiry')
+                  }
+                />
+              </div>
+            )}
           </div>
 
         )}

@@ -30,7 +30,7 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const { setAuth } = useAuthStore();
 
-  const [type, setType] = useState('hr');
+  const [type, setType] = useState('employee');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');

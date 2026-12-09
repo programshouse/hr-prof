@@ -141,8 +141,8 @@ function ExpiryTable({
     : CreditCard;
 
   const detailsPath = isContracts
-    ? '/expiring-contracts'
-    : '/expiring-national-ids';
+    ? '/expiry-dates?tab=contracts'
+    : '/expiry-dates?tab=nationalIds';
 
   /*
    * Dashboard:
@@ -303,6 +303,8 @@ function ExpiryTable({
             }
             hideType
             showStatus={false}
+            showNationalIdExpiryFilter={!isContracts}
+            syncUrl={false}
           />
         </div>
       )}
@@ -524,8 +526,9 @@ export default function ExpiringEmployeesTables({
 
     const params = compact
       ? {}
-      : filters;
+      : Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== '' && value != null));
 
+    const { national_id_expiry_from, national_id_expiry_to, ...contractParams } = params;
     const requests = [];
 
     if (
@@ -535,7 +538,7 @@ export default function ExpiringEmployeesTables({
       requests.push(
         dashboardApi
           .getExpiringContracts(
-            params
+            contractParams
           )
           .then((response) => [
             'contracts',
