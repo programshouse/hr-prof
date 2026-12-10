@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
@@ -67,8 +68,8 @@ export default function EmployeeHolidaysCrudModal({
         .map((holiday) => ({
           ...holiday,
           employeeName:
+            resolveEmployeeDisplayName(holiday?.employee) ||
             holiday?.employeeName ||
-            holiday?.employee?.full_name ||
             employeeName ||
             '—',
         })),

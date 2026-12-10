@@ -14,10 +14,11 @@ import {
   parseMoneyValue,
 } from './salaryCalculationUi';
 import SalaryCalculationSummaryView from './SalaryCalculationSummaryView';
-import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
+import { resolveEmployeeDisplayName, getEmployeePreferredName } from '@/lib/utils/employeeDisplayName';
 
 export default function SalaryCalculationDetailsView({
   data,
+  employeeDisplayName,
   penaltiesRows = [],
   rewardsRows = [],
   isLoading,
@@ -162,6 +163,9 @@ export default function SalaryCalculationDetailsView({
   }, [data, t]);
 
   const employeeName =
+    getEmployeePreferredName(data) ||
+    getEmployeePreferredName(data?.employee) ||
+    employeeDisplayName ||
     resolveEmployeeDisplayName(data?.employee, { preferArabic: isArabic }) ||
     data?.employee?.name ||
     data?.employee?.employee_name ||

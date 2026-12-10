@@ -476,9 +476,7 @@ export default function OfficialHolidayAttendanceModal({
                           <div className="flex items-center gap-3">
                           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold uppercase text-primary">
   {String(
-    employee?.name ??
-      employee?.employee_name ??
-      employee?.full_name ??
+    resolveEmployeeDisplayName(employee) ||
       ''
   )
     .trim()

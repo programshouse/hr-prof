@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 // src/features/employees/components/DeleteEmployeeModal.jsx
 import {
   Dialog,
@@ -71,12 +72,12 @@ export default function DeleteEmployeeModal({ open, onOpenChange, employee }) {
                     employee.image ||
                     'https://ui-avatars.com/api/?name=Employee'
                   }
-                  alt={employee.full_name || employee.name || 'Employee'}
+                  alt={resolveEmployeeDisplayName(employee) || 'Employee'}
                   className="size-12 rounded-full object-cover"
                 />
                 <div>
                   <p className="font-semibold text-gray-900">
-                    {employee.full_name || employee.name || '—'}
+                    {resolveEmployeeDisplayName(employee) || '—'}
                   </p>
                   <p className="text-sm text-gray-600">
                     {employee.code || employee.employeeId || '—'}

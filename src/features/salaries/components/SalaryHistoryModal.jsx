@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { CalendarDays, X } from 'lucide-react';
@@ -82,7 +83,7 @@ export default function SalaryHistoryModal({ open, onOpenChange, employeeId }) {
   const employee = data?.employee;
   const history = Array.isArray(data?.data) ? data.data : [];
 
-  const employeeName = employee?.name || '--';
+  const employeeName = resolveEmployeeDisplayName(employee) || '--';
   const currentSalary = employee?.current_salary;
   const currentKpi = employee?.current_kpi;
   const lastUpdate = employee?.last_update;

@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 // src/features/employees/components/EmployeeTable.jsx
 import { useMemo, useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -102,7 +103,7 @@ export default function EmployeeTable({
         accessorKey: 'full_name',
         header: t('tables.headers.name'),
         cell: ({ row }) => {
-          const fullName = row.original.full_name || '';
+          const fullName = resolveEmployeeDisplayName(row.original) || '';
           const initials = fullName
             .split(' ')
             .map(word => word.charAt(0).toUpperCase())

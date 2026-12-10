@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 // src/features/meetings/components/AddMeetingModal.jsx
 import { useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
@@ -57,7 +58,7 @@ export default function AddMeetingModal({
   // In employee-login + create mode: show static employee name instead of combobox
   const isEmployeeLogin = authSource === 'employee-login';
   const showStaticEmployee = isEmployeeLogin && !editingMeeting && defaultEmployeeIds.length > 0;
-  const resolvedEmployeeName = employeeName || user?.name || user?.full_name || null;
+  const resolvedEmployeeName = employeeName || resolveEmployeeDisplayName(user) || null;
 
   const isArabic = i18n.language === "ar";
   const dir = isArabic ? "rtl" : "ltr";

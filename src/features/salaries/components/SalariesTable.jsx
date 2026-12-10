@@ -17,6 +17,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/error/EmptyState';
 import RewardsDeductionsDialogTrigger from './RewardsDeductionsDialogTrigger';
 import { salariesApi } from '../api/salariesApi';
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import { Eye } from 'lucide-react';
 
 // Helper function to extract department amounts from salary_details
@@ -163,7 +164,7 @@ export default function SalariesTable({
         header: t('salaries.exportColumns.name'),
         cell: ({ row }) => (
           <NameCell
-            name={row.original.name}
+            name={resolveEmployeeDisplayName(row.original) || '--'}
             job={row.original.position}
             avatar={row.original.avatar}
           />
@@ -288,7 +289,7 @@ export default function SalariesTable({
         header: t('salaries.exportColumns.name'),
         cell: ({ row }) => (
           <NameCell
-            name={row.original.name}
+            name={resolveEmployeeDisplayName(row.original) || '--'}
             job={row.original.position}
             avatar={row.original.avatar}
           />

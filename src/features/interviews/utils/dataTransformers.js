@@ -1,3 +1,4 @@
+import { getEmployeeNameFromParts, getEmployeePreferredName } from '@/lib/utils/employeeDisplayName';
 export const transformInterviewData = (
   apiData,
   employees = [],
@@ -55,7 +56,9 @@ export const transformInterviewData = (
     const interviewerNameSource = interviewerEmployee || rawInterviewer;
 
     const interviewerName = (() => {
-      if (typeof rawInterviewer === 'string' && rawInterviewer.trim()) {
+      const preferred = getEmployeePreferredName(interviewerEmployee) || getEmployeePreferredName(rawInterviewer);
+      if (preferred) return preferred;
+      if (!interviewerEmployee && typeof rawInterviewer === 'string' && rawInterviewer.trim()) {
         return rawInterviewer.trim();
       }
 
@@ -63,7 +66,8 @@ export const transformInterviewData = (
         return '--';
       }
 
-      const fallbackName = `${interviewerNameSource.first_name || ''} ${interviewerNameSource.last_name || ''}`.trim();
+      const fallbackName = getEmployeeNameFromParts(interviewerNameSource, { preferArabic: isArabic });
+      if (fallbackName) return fallbackName;
 
       if (isArabic) {
         return (

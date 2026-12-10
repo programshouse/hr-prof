@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import { useMemo, useRef, useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -318,12 +319,10 @@ function pickEmployeeDisplayNameFromApiPayload(payload) {
   const employee = root.employee ?? root;
   const applicant = root.applicant ?? employee?.applicant;
 
-  const parts = (e) =>
-    [e?.first_name, e?.middle_name, e?.last_name]
-      .filter((n) => n && String(n).trim() !== '')
-      .join(' ');
+  const parts = (e) => resolveEmployeeDisplayName(e);
 
   return (
+    resolveEmployeeDisplayName(employee) ||
     employee?.full_name ||
     employee?.name ||
     employee?.employee_name ||

@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -73,11 +74,7 @@ export default function UserFormModal({
           ? String(emp.code)
           : '';
 
-    const name =
-      emp?.employee_name ||
-      emp?.name ||
-      emp?.full_name ||
-      `${emp?.first_name || ''} ${emp?.last_name || ''}`.trim();
+    const name = resolveEmployeeDisplayName(emp);
 
     if (code && name) return `${code} - ${name}`;
     return name || id || '';

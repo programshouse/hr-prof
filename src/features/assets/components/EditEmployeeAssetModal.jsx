@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 // src/features/assets/components/EditEmployeeAssetModal.jsx
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -64,10 +65,7 @@ export default function EditEmployeeAssetModal({
       ...emp,
       employee_id: String(emp.employee_id ?? emp.id),
       employee_name:
-        emp.employee_name ||
-        (emp.applicant?.first_name && emp.applicant?.last_name
-          ? `${emp.applicant.first_name} ${emp.applicant.last_name}`
-          : emp.full_name || emp.name || "Unknown"),
+        resolveEmployeeDisplayName(emp) || "Unknown",
       employee_code: emp.employee_code || emp.code || String(emp.employee_id ?? emp.id),
     }));
 
@@ -75,8 +73,7 @@ export default function EditEmployeeAssetModal({
       const currentEmployee = {
         employee_id: String(employeeAsset.employee.id),
         employee_name:
-          employeeAsset.employee.name ||
-          employeeAsset.employee.full_name ||
+          resolveEmployeeDisplayName(employeeAsset.employee) ||
           "Unknown",
         employee_code:
           employeeAsset.employee.code || String(employeeAsset.employee.id),

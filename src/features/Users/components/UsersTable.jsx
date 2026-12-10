@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import {
   Table,
   TableHeader,
@@ -74,7 +75,7 @@ export default function UsersTable({
             return (
               <TableRow key={userId}>
                 <TableCell className="font-medium">
-                  {user.employee?.name || user.name || t('common.na')}
+                  {resolveEmployeeDisplayName(user.employee) || user.name || t('common.na')}
                 </TableCell>
 
                 <TableCell>

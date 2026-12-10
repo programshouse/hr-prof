@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 // src/features/overtime/components/OvertimeTable.jsx
 
 import { useMemo, useState } from 'react';
@@ -71,7 +72,7 @@ export default function OvertimeTable({
               : department.name_en || '—'
             : '—';
 
-          const fullName = emp?.full_name || '—';
+          const fullName = resolveEmployeeDisplayName(emp) || '—';
 
           const initials = fullName
             .split(' ')

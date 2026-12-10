@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 // src/features/remotely/components/RemotelyTable.jsx
 import { useMemo, useState } from 'react';
 import { Pencil, Trash, Eye } from 'lucide-react';
@@ -135,7 +136,7 @@ export default function RemotelyTable({ data = [], loading, onEdit }) {
             getDepartmentName(row.original.department, preferArabic) ||
             '—';
           const fullName = normalizeRenderableText(
-            emp?.full_name ?? row.original.employeeName,
+            resolveEmployeeDisplayName(emp) || row.original.employeeName,
             'Unknown Employee'
           );
 

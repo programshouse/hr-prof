@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName, getEmployeePreferredName } from '@/lib/utils/employeeDisplayName';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -135,86 +136,11 @@ function ActionGroup({ onView, onEdit, onDelete }) {
   Normalizers
 --------------------------------------------- */
 function safeFullName(obj) {
-  if (!obj) return '';
-
-  if (typeof obj === 'string') return obj.trim();
-
-  const a = obj.applicant || obj;
-
-  const arabicParts = [a.first_name_ar, a.middle_name_ar, a.last_name_ar]
-    .map((x) => String(x || '').trim())
-    .filter(Boolean);
-
-  if (arabicParts.length) return arabicParts.join(' ');
-
-  const parts = [a.first_name, a.middle_name, a.last_name]
-    .map((x) => String(x || '').trim())
-    .filter(Boolean);
-
-  if (parts.length) return parts.join(' ');
-
-  return String(
-    a.name ||
-      a.employee_name ||
-      a.full_name ||
-      a.full_name_ar ||
-      a.name_ar ||
-      a.name_en ||
-      ''
-  ).trim();
+  return resolveEmployeeDisplayName(obj);
 }
 
 function resolveLocalizedEmployeeName(employee, isArabic) {
-  if (!employee || typeof employee !== 'object') return '';
-
-  const applicant = employee?.applicant || {};
-
-  const fallbackName =
-    safeFullName(employee) ||
-    safeFullName(applicant) ||
-    String(
-      employee?.name ||
-        employee?.employee_name ||
-        employee?.full_name ||
-        employee?.full_name_ar ||
-        applicant?.full_name ||
-        applicant?.full_name_ar ||
-        ''
-    ).trim();
-
-  if (isArabic) {
-    return String(
-      employee?.full_name_ar ||
-        employee?.name_ar ||
-        employee?.employee_name_ar ||
-        applicant?.full_name_ar ||
-        applicant?.name_ar ||
-        employee?.full_name ||
-        employee?.name ||
-        employee?.employee_name ||
-        applicant?.full_name ||
-        applicant?.name ||
-        fallbackName ||
-        ''
-    ).trim();
-  }
-
-  return String(
-    employee?.full_name ||
-      employee?.name_en ||
-      employee?.employee_name_en ||
-      employee?.name ||
-      employee?.employee_name ||
-      applicant?.full_name ||
-      applicant?.name ||
-      applicant?.first_name ||
-      employee?.full_name_ar ||
-      employee?.name_ar ||
-      employee?.employee_name_ar ||
-      applicant?.full_name_ar ||
-      fallbackName ||
-      ''
-  ).trim();
+  return resolveEmployeeDisplayName(employee, { preferArabic: isArabic });
 }
 
 function resolveInterviewPosition(interview, isArabic, positionsById) {
@@ -508,8 +434,6 @@ export default function InterviewTable({
       if (employeeByName) break;
     }
 
-    if (directBackendInterviewerName) return directBackendInterviewerName;
-
     const employeeByApplicantId =
       interviewerApplicantId != null
         ? employeesByApplicantId.get(String(interviewerApplicantId))
@@ -519,6 +443,13 @@ export default function InterviewTable({
       interviewerEmployeeId != null
         ? employeesByEmployeeId.get(String(interviewerEmployeeId))
         : null;
+
+    const preferredInterviewerName = getEmployeePreferredName(rawInterviewer) ||
+      getEmployeePreferredName(employeeByName) ||
+      getEmployeePreferredName(employeeByApplicantId) ||
+      getEmployeePreferredName(employeeByEmployeeId);
+    if (preferredInterviewerName) return preferredInterviewerName;
+    if (directBackendInterviewerName) return directBackendInterviewerName;
 
     if (isArabic) {
       const arabicFromName = resolveLocalizedEmployeeName(employeeByName, true);

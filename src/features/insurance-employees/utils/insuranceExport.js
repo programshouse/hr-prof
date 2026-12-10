@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import {
   formatInsuranceMoney,
   formatInsurancePercent,
@@ -22,6 +23,7 @@ export function getInsuranceExportColumns(t) {
 export function mapInsuranceRowsForExport(rows = []) {
   return rows.map((row) => ({
     ...row,
+    name: row.id === 'total-insurance' ? row.name : resolveEmployeeDisplayName(row) || row.name,
     insurance_start_date: row.id === 'total-insurance'
       ? ''
       : formatInsuranceStartDate(row.insurance_start_date),

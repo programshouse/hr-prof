@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Eye } from 'lucide-react';
@@ -100,8 +101,8 @@ export default function ActivityLogsTable({
           <UserMiniCard
             name={
               row.original.hr?.name ||
-              row.original.new_values?.employee?.full_name ||
-              row.original.old_values?.employee?.full_name ||
+              resolveEmployeeDisplayName(row.original.new_values?.employee) ||
+              resolveEmployeeDisplayName(row.original.old_values?.employee) ||
               '—'
             }
           />
@@ -170,10 +171,10 @@ export default function ActivityLogsTable({
         cell: ({ row }) => (
           <UserMiniCard
             name={
-              row.original.new_values?.employee?.full_name ||
-              row.original.old_values?.employee?.full_name ||
-              row.original.new_values?.applicant?.full_name ||
-              row.original.old_values?.applicant?.full_name ||
+              resolveEmployeeDisplayName(row.original.new_values?.employee) ||
+              resolveEmployeeDisplayName(row.original.old_values?.employee) ||
+              resolveEmployeeDisplayName(row.original.new_values?.applicant) ||
+              resolveEmployeeDisplayName(row.original.old_values?.applicant) ||
               '—'
             }
             code={

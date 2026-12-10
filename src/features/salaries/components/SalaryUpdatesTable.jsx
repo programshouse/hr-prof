@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import { Edit2, Eye, Trash2 } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -239,17 +240,10 @@ export default function SalaryUpdatesTable({
         header: t('salaries.headers.name'),
         cell: ({ row }) => {
           const employee = row.original.employee;
-          const applicant = employee?.applicant;
           const position = employee?.position;
 
-          const name =
-            applicant?.first_name && applicant?.last_name
-              ? `${applicant.first_name} ${applicant.last_name}`
-              : row.original.applicant?.first_name && row.original.applicant?.last_name
-                ? `${row.original.applicant.first_name} ${row.original.applicant.last_name}`
-                : row.original.employee?.name ||
-                  row.original.name ||
-                  `${t('salaries.history.employee')} ID: ${row.original.employee_id || row.original.id || '--'}`;
+          const name = resolveEmployeeDisplayName(row.original, { preferArabic: isArabic }) ||
+            `${t('salaries.history.employee')} ID: ${row.original.employee_id || row.original.id || '--'}`;
 
           const subtitle =
             (isArabic ? position?.title_ar : position?.title_en) ||

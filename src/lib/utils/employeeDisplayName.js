@@ -11,9 +11,7 @@ const normalizeNameValue = (value) => {
 
         if (item && typeof item === 'object') {
           return (
-            normalizeNameValue(item.name) ||
-            normalizeNameValue(item.employee_name) ||
-            normalizeNameValue(item.full_name)
+            resolveEmployeeDisplayName(item)
           );
         }
 
@@ -60,136 +58,54 @@ const firstMatchingName = (
   return '';
 };
 
-export function resolveEmployeeDisplayName(
-  source,
-  { preferArabic = false } = {}
-) {
+// Preferred Name is the employee's display name in either UI language.
+export function employeeNameSources(source) {
+  if (!source || typeof source !== 'object') return [];
+  return [source.employee?.applicant, source.applicant, source.employee, source, source.basic, source.personal_data, source.personalData]
+    .filter(record => record && typeof record === 'object');
+}
+
+export function getEmployeePreferredName(source) {
+  for (const record of employeeNameSources(source)) {
+    const preferred = normalizeNameValue(record.preferred_name) || normalizeNameValue(record.preferredName) || normalizeNameValue(record.employee_preferred_name) || normalizeNameValue(record.employeePreferredName);
+    if (preferred) return preferred;
+  }
+  return '';
+}
+
+/** Preferred name, then existing display name or first + last for legacy records. */
+export function getEmployeeNameFromParts(source, { preferArabic = false } = {}) {
+  if (!source || typeof source !== 'object') return '';
+  const preferred = getEmployeePreferredName(source);
+  if (preferred) return preferred;
+  const candidates = employeeNameSources(source);
+  const display = normalizeNameValue(source.employee?.display_name) || normalizeNameValue(source.display_name) || normalizeNameValue(source.displayName) || normalizeNameValue(source.applicant?.display_name);
+  if (display) return display;
+  const suffixes = preferArabic ? ['_ar', ''] : ['', '_ar'];
+  for (const suffix of suffixes) {
+    for (const record of candidates) {
+      const first = normalizeNameValue(record[`first_name${suffix}`] ?? (suffix ? undefined : record.firstName));
+      const last = normalizeNameValue(record[`last_name${suffix}`] ?? (suffix ? undefined : record.lastName));
+      if (first && last) return `${first} ${last}`;
+    }
+  }
+  return '';
+}
+
+export function resolveEmployeeDisplayName(source, { preferArabic = false } = {}) {
   if (!source) return '';
-
-  if (typeof source === 'string') {
-    return source.trim();
-  }
-
-  if (Array.isArray(source)) {
-    return normalizeNameValue(source);
-  }
-
-  const applicant = source.applicant ?? source;
-
-  if (typeof applicant === 'string') {
-    return applicant.trim();
-  }
-
-  if (Array.isArray(applicant)) {
-    return normalizeNameValue(applicant);
-  }
-
-  if (!applicant || typeof applicant !== 'object') {
-    return (
-      normalizeNameValue(source.name) ||
-      normalizeNameValue(source.full_name) ||
-      normalizeNameValue(source.employee_name)
-    );
-  }
-
-  if (preferArabic) {
-    const arabicName = firstMatchingName(
-      [
-        applicant.full_name_ar,
-        source.full_name_ar,
-        source.full_name,
-        applicant.full_name,
-        source.name_ar,
-        source.employee_name_ar,
-        applicant.name_ar,
-        source.name,
-        applicant.name,
-      ],
-      { requireArabic: true }
-    );
-
-    if (arabicName) {
-      return arabicName;
-    }
-
-    const parts = [
-      applicant.first_name,
-      applicant.middle_name,
-      applicant.last_name,
-    ]
-      .map((item) => String(item || '').trim())
-      .filter(Boolean);
-
-    const joinedParts = parts.join(' ');
-
-    if (
-      joinedParts &&
-      hasArabicScript(joinedParts)
-    ) {
-      return joinedParts;
-    }
-
-    return firstMatchingName(
-      [
-        applicant.full_name_ar,
-        source.full_name_ar,
-        source.full_name,
-        applicant.full_name,
-        source.name_ar,
-        source.employee_name_ar,
-        applicant.name_ar,
-        source.name,
-        applicant.name,
-        applicant.employee_name,
-        source.employee_name,
-        joinedParts,
-      ],
-      { requireArabic: false }
-    );
-  }
-
-  const employeeName =
-    normalizeNameValue(applicant.employee_name) ||
-    normalizeNameValue(source.employee_name);
-
-  if (employeeName) {
-    return employeeName;
-  }
-
-  const nameEn =
-    normalizeNameValue(source.name_en) ||
-    normalizeNameValue(applicant.name_en);
-
-  if (nameEn) {
-    return nameEn;
-  }
-
-  const parts = [
-    applicant.first_name,
-    applicant.middle_name,
-    applicant.last_name,
-  ]
-    .map((item) => String(item || '').trim())
-    .filter(Boolean);
-
-  if (parts.length) {
-    return parts.join(' ');
-  }
-
-  const name =
-    normalizeNameValue(applicant.name) ||
-    normalizeNameValue(source.name);
-
-  if (name) {
-    return name;
-  }
-
-  return (
-    normalizeNameValue(applicant.full_name) ||
-    normalizeNameValue(source.full_name) ||
-    normalizeNameValue(applicant.full_name_ar) ||
-    ''
-  );
+  if (typeof source === 'string' || Array.isArray(source)) return normalizeNameValue(source);
+  const display = normalizeNameValue(source.employee?.display_name) || normalizeNameValue(source.display_name) || normalizeNameValue(source.displayName) || normalizeNameValue(source.applicant?.display_name);
+  const fromParts = getEmployeeNameFromParts(source, { preferArabic });
+  if (fromParts) return fromParts;
+  if (display) return display;
+  const employee = source.employee ?? source;
+  const applicant = employee.applicant ?? source.applicant ?? employee;
+  if (typeof applicant === 'string' || Array.isArray(applicant)) return normalizeNameValue(applicant);
+  const common = [employee.employee_name, employee.employeeName, employee.employee_full_name, employee.employeeFullName, applicant.employee_name, employee.name_en, applicant.name_en,
+    employee.name, applicant.name, employee.full_name, applicant.full_name, employee.formatted_name, employee.formattedName, source.employee_name, source.employeeName, source.employee_full_name, source.employeeFullName, source.name, source.full_name];
+  const arabic = [employee.full_name_ar, applicant.full_name_ar, employee.name_ar, applicant.name_ar, employee.employee_name_ar, source.full_name_ar];
+  return firstMatchingName(preferArabic ? [...arabic, ...common] : [...common, ...arabic], { requireArabic: preferArabic });
 }
 
 export function formatEmployeeSelectLabel(
@@ -206,7 +122,7 @@ export function formatEmployeeSelectLabel(
     '';
 
   const name = resolveEmployeeDisplayName(
-    source,
+    employee,
     { preferArabic }
   );
 
@@ -437,7 +353,11 @@ export function resolveLocalizedPayrollEmployee(
 ) {
   if (!employee) return null;
 
+  const preferredName = getEmployeePreferredName(employee) || getEmployeePreferredName(listRow);
   const name =
+    preferredName ||
+    getEmployeeNameFromParts(listRow, { preferArabic }) ||
+    getEmployeeNameFromParts(employee, { preferArabic }) ||
     listRow?.name ||
     listRow?.full_name ||
     resolveEmployeeDisplayName(
@@ -491,11 +411,10 @@ export function resolveLocalizedPayrollEmployee(
       '',
 
     name,
+    display_name: name,
+    ...(preferredName ? { preferred_name: preferredName } : {}),
 
-    full_name:
-      employee.full_name ??
-      listRow?.full_name ??
-      name,
+    full_name: name,
 
     avatar:
       employee.avatar ??
@@ -577,6 +496,9 @@ export function resolveEntityDisplayName(
     return entity;
   }
 
+  const shortName = getEmployeeNameFromParts(entity, { preferArabic });
+  if (shortName) return shortName;
+
   if (preferArabic) {
     return (
       entity.name_ar ||
@@ -629,7 +551,7 @@ export function resolveShiftDisplayName(
 
 import {
   translateHolidayType,
-} from '@/utils/requestLabels';
+} from '../../utils/requestLabels.js';
 
 const HOLIDAY_TYPE_PLACEHOLDERS =
   new Set([

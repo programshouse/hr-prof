@@ -1,3 +1,4 @@
+import { getEmployeeNameFromParts, resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import { useMemo, useState } from 'react';
 import { Pencil, Trash } from 'lucide-react';
 
@@ -70,11 +71,8 @@ export default function RewardsTable({
           const emp = row.original.employee;
 
           const fullName =
-            emp?.full_name ||
-            [emp?.first_name, emp?.middle_name, emp?.last_name]
-              .filter(Boolean)
-              .join(' ')
-              .trim() ||
+            resolveEmployeeDisplayName(emp) ||
+            getEmployeeNameFromParts(emp) ||
             '—';
 
           const deptName = getDepartmentName(emp);

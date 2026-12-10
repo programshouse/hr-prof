@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -238,16 +239,7 @@ function StatusBadge({ status }) {
 }
 
 function EmployeeCell({ item }) {
-  const name =
-    item?.employee?.applicant?.first_name && item?.employee?.applicant?.last_name
-      ? `${item.employee.applicant.first_name} ${item.employee.applicant.middle_name || ''} ${item.employee.applicant.last_name}`.trim()
-      : item?.applicant?.first_name && item?.applicant?.last_name
-        ? `${item.applicant.first_name} ${item.applicant.middle_name || ''} ${item.applicant.last_name}`.trim()
-        : item?.employee_name ||
-          item?.employee?.name ||
-          item?.employee?.full_name ||
-          item?.name ||
-          'Employee';
+  const name = resolveEmployeeDisplayName(item) || 'Employee';
 
   const department =
     item?.employee_department ||
@@ -257,10 +249,8 @@ function EmployeeCell({ item }) {
     item?.position ||
     '';
 
-  const getInitials = (firstName, lastName) => {
-    if (!firstName || !lastName) return 'EM';
-    return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
-  };
+  const getInitials = (displayName) =>
+    displayName.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase() || 'EM';
 
   const avatar = item?.employee_avatar || item?.employee?.avatar || item?.avatar;
 
@@ -271,10 +261,7 @@ function EmployeeCell({ item }) {
           <img src={avatar} alt={name} className="h-full w-full object-cover" />
         ) : (
           <span className="text-xs font-medium text-gray-600">
-            {getInitials(
-              item?.employee?.applicant?.first_name || item?.applicant?.first_name || 'Employee',
-              item?.employee?.applicant?.last_name || item?.applicant?.last_name || 'Member'
-            )}
+            {getInitials(name)}
           </span>
         )}
       </div>
@@ -576,6 +563,7 @@ function TeamRequestsSection({
 
     return rows.filter((item) => {
       const employeeName =
+        resolveEmployeeDisplayName(item?.employee ?? item) ||
         item?.employee?.applicant?.first_name ||
         item?.employee_name ||
         item?.employee?.name ||

@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 // src/features/holidays/components/HolidaysTable.jsx
 
 import { useMemo, useState } from 'react';
@@ -84,7 +85,7 @@ export default function HolidaysTable({ data = [], loading, onEdit }) {
         cell: ({ row }) => {
           const emp = row.original.employee;
 
-          const fullName = emp?.full_name || row.original.employeeName || '';
+          const fullName = resolveEmployeeDisplayName(emp) || row.original.employeeName || '';
 
           const initials = fullName
             .split(' ')

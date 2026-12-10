@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Dialog,
@@ -36,33 +37,7 @@ function getEmployeeId(emp) {
 }
 
 function getEmployeeName(emp, isArabic = false) {
-  if (!emp) return 'Unknown';
-
-  if (isArabic) {
-    return (
-      emp?.applicant?.full_name_ar ||
-      emp?.full_name_ar ||
-      emp?.name_ar ||
-      emp?.employee_name ||
-      emp?.name ||
-      'Unknown'
-    );
-  }
-
-  if (emp.applicant?.name) return emp.applicant.name;
-  if (emp.applicant?.employee_name) return emp.applicant.employee_name;
-
-  if (emp.applicant?.first_name && emp.applicant?.last_name) {
-    return `${emp.applicant.first_name} ${emp.applicant.last_name}`;
-  }
-
-  return (
-    emp.employee_name ||
-    emp.name ||
-    emp.fullName ||
-    emp.employeeName ||
-    'Unknown'
-  );
+  return resolveEmployeeDisplayName(emp, { preferArabic: isArabic }) || 'Unknown';
 }
 
 function getEmployeeCode(emp) {

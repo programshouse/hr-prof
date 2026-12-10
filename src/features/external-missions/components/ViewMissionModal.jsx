@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import React, { useState, useEffect } from 'react';
 import {
   Dialog,
@@ -110,27 +111,7 @@ function Avatar({ src, name }) {
 function EmployeeItem({ employee, isArabic = false, t }) {
   const { data: departments = [] } = useAllDepartments();
 
-  const fullName = isArabic
-    ? employee?.applicant?.full_name_ar ||
-      employee?.full_name_ar ||
-      [
-        employee?.applicant?.first_name,
-        employee?.applicant?.middle_name,
-        employee?.applicant?.last_name,
-      ]
-        .filter(Boolean)
-        .join(' ')
-        .trim()
-    : [
-        employee?.applicant?.first_name,
-        employee?.applicant?.middle_name,
-        employee?.applicant?.last_name,
-        employee?.name,
-        employee?.employee_name,
-      ]
-        .filter(Boolean)
-        .join(' ')
-        .trim();
+  const fullName = resolveEmployeeDisplayName(employee, { preferArabic: isArabic });
 
   const employeeId =
     employee?.employee_id ||

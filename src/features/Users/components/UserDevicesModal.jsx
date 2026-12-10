@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import { useEffect, useState } from 'react';
 import { Loader2, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -21,7 +22,7 @@ export default function UserDevicesModal({ open, onOpenChange, user }) {
   const [form, setForm] = useState({ device_name: '', mac_address: '' });
 
   const employeeId = user?.employee_id ?? user?.employee?.id ?? user?.id;
-  const employeeName = user?.employee?.name || user?.name || 'Employee';
+  const employeeName = resolveEmployeeDisplayName(user?.employee) || user?.name || 'Employee';
 
   const loadDevices = async () => {
     if (!employeeId) return;

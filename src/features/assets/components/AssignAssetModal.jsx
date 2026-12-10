@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 // src/features/assets/components/AssignAssetModal.jsx
 import { useState, useEffect } from "react";
 import {
@@ -35,7 +36,7 @@ export default function AssignAssetModal({ open, onOpenChange, onSubmit, loading
   // In employee-login + defaultEmployeeId mode: show static name instead of combobox
   const isEmployeeLogin = authSource === 'employee-login';
   const showStaticEmployee = isEmployeeLogin && !!defaultEmployeeId;
-  const resolvedEmployeeName = employeeName || user?.name || user?.full_name || null;
+  const resolvedEmployeeName = employeeName || resolveEmployeeDisplayName(user) || null;
   const [formData, setFormData] = useState({
     employeeId: defaultEmployeeId,
     asset: "",

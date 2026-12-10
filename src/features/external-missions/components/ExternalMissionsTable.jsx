@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import React from 'react';
 import {
   Table,
@@ -54,14 +55,7 @@ function StatusPill({ status, t }) {
   Employee name FIX
 --------------------------------------------- */
 function getEmployeeName(emp, i18n) {
-  if (!emp) return '—';
-
-  const applicant = emp.applicant;
-
-  const ar = applicant?.full_name_ar;
-  const en = applicant?.full_name;
-
-  return i18n.language === 'ar' ? ar || en || '—' : en || ar || '—';
+  return resolveEmployeeDisplayName(emp, { preferArabic: i18n.language === 'ar' }) || '—';
 }
 
 /* ---------------------------------------------

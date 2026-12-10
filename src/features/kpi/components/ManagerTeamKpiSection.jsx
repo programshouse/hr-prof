@@ -1,3 +1,5 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
+import { getEmployeeNameFromParts } from '@/lib/utils/employeeDisplayName';
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -42,18 +44,13 @@ const normalizeEmployee = (employee, hasKpi = false) => {
     employee_id: id,
 
     employee_name:
+      resolveEmployeeDisplayName(employee) ||
       employee?.employee_name ||
       employee?.full_name ||
       employee?.name ||
       employee?.basic?.full_name ||
       employee?.applicant?.full_name ||
-      [
-        employee?.applicant?.first_name,
-        employee?.applicant?.middle_name,
-        employee?.applicant?.last_name,
-      ]
-        .filter(Boolean)
-        .join(' ') ||
+      getEmployeeNameFromParts(employee?.applicant)||
       '—',
 
     employee_code:

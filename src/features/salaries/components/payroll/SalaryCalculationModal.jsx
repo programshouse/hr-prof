@@ -1,3 +1,4 @@
+import { getEmployeeNameFromParts, getEmployeePreferredName } from '@/lib/utils/employeeDisplayName';
 import { useEffect, useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
@@ -446,6 +447,11 @@ setSummaryBounds({ left: left + width / 2, width: Math.min(1650, Math.max(0, wid
     data?.applicant || employeeDetailsData?.applicant || employee?.applicant || {};
 
   const employeeName =
+    getEmployeePreferredName(employeeDetailsData) ||
+    getEmployeePreferredName(employeeMasterRow) ||
+    getEmployeePreferredName(employee) ||
+    getEmployeePreferredName(data) ||
+    getEmployeePreferredName(applicantData) ||
     resolveEmployeeDisplayName(
       {
         ...employeeDetailsData,
@@ -463,16 +469,8 @@ setSummaryBounds({ left: left + width / 2, width: Math.min(1650, Math.max(0, wid
     data?.name ||
     applicantData?.full_name ||
     applicantData?.preferred_name ||
-    [applicantData?.first_name, applicantData?.middle_name, applicantData?.last_name]
-      .filter(Boolean)
-      .join(' ') ||
-    [
-      employeeDetailsData?.first_name,
-      employeeDetailsData?.middle_name,
-      employeeDetailsData?.last_name,
-    ]
-      .filter(Boolean)
-      .join(' ') ||
+    getEmployeeNameFromParts(applicantData)||
+    getEmployeeNameFromParts(employeeDetailsData)||
     'Employee Name';
 
   const employeeCode =
@@ -2423,6 +2421,7 @@ setSummaryBounds({ left: left + width / 2, width: Math.min(1650, Math.max(0, wid
 
             {view === 'details' ? (
               <SalaryCalculationDetailsView
+                employeeDisplayName={employeeName}
                 data={sheetData}
                 penaltiesRows={penaltiesRows}
                 rewardsRows={rewardsRows}

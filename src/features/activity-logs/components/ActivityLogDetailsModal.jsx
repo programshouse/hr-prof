@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -182,10 +183,10 @@ export default function ActivityLogDetailsModal({
   const adminRole = log?.hr?.email || t('activityLogs.modal.admin');
 
   const targetEmployee =
-    log?.new_values?.employee?.full_name ||
-    log?.old_values?.employee?.full_name ||
-    log?.new_values?.applicant?.full_name ||
-    log?.old_values?.applicant?.full_name ||
+    resolveEmployeeDisplayName(log?.new_values?.employee) ||
+    resolveEmployeeDisplayName(log?.old_values?.employee) ||
+    resolveEmployeeDisplayName(log?.new_values?.applicant) ||
+    resolveEmployeeDisplayName(log?.old_values?.applicant) ||
     '—';
 
   const changes = useMemo(() => {

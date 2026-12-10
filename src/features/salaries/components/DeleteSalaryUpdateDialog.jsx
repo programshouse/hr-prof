@@ -1,22 +1,11 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Trash2 } from 'lucide-react';
 
 export function DeleteSalaryUpdateDialog({ open, onOpenChange, salaryUpdate, onConfirm, isDeleting }) {
-  const getEmployeeName = () => {
-    const employee = salaryUpdate?.employee;
-    const applicant = employee?.applicant;
-    
-    if (applicant?.first_name && applicant?.last_name) {
-      return `${applicant.first_name} ${applicant.last_name}`;
-    }
-    
-    if (salaryUpdate?.applicant?.first_name && salaryUpdate?.applicant?.last_name) {
-      return `${salaryUpdate.applicant.first_name} ${salaryUpdate.applicant.last_name}`;
-    }
-    
-    return salaryUpdate?.employee?.name || salaryUpdate?.name || `Employee ID: ${salaryUpdate?.employee_id || salaryUpdate?.id}`;
-  };
+  const getEmployeeName = () => resolveEmployeeDisplayName(salaryUpdate) ||
+    `Employee ID: ${salaryUpdate?.employee_id || salaryUpdate?.id}`;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import { useQuery } from '@tanstack/react-query';
 import axiosClient from '@/services/http/axiosClient';
 import { buildAvatarUrl } from '@/lib/utils/avatarUtils';
@@ -26,11 +27,7 @@ export function useResignationsQuery(filters = {}) {
 
       const rowsWithEmployeeData = rows.map((resignation) => {
         const applicant = resignation.employee?.applicant;
-        const fullName = applicant
-          ? [applicant.first_name, applicant.middle_name, applicant.last_name]
-              .filter(Boolean)
-              .join(' ')
-          : 'Unknown Employee';
+        const fullName = resolveEmployeeDisplayName(applicant) || resolveEmployeeDisplayName(resignation.employee) || resolveEmployeeDisplayName(resignation) || 'Unknown Employee';
 
         return {
           ...resignation,
@@ -63,11 +60,7 @@ export function useResignationQuery(id) {
       const resignation = res.data?.data || res.data;
 
       const applicant = resignation.employee?.applicant;
-      const fullName = applicant
-        ? [applicant.first_name, applicant.middle_name, applicant.last_name]
-            .filter(Boolean)
-            .join(' ')
-        : 'Unknown Employee';
+      const fullName = resolveEmployeeDisplayName(applicant) || resolveEmployeeDisplayName(resignation.employee) || resolveEmployeeDisplayName(resignation) || 'Unknown Employee';
 
       return {
         ...resignation,

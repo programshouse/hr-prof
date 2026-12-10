@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import axiosClient from "@/services/http/axiosClient";
 
 /* =========================
@@ -27,7 +28,7 @@ const normalizeAssetItem = (item) => {
     assetName: item?.asset?.name || item?.asset_name || item?.name || "—",
     assetValue: item?.asset?.value ?? item?.value ?? null,
 
-    employeeName: item?.employee?.name || "—",
+    employeeName: resolveEmployeeDisplayName(item?.employee) || "—",
     employeeCode: item?.employee?.code || null,
 
     status: normalizeStatus(item?.status),

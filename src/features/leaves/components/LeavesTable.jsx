@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import { useMemo, useState } from 'react';
 import { Pencil, Trash } from 'lucide-react';
 import { useReactTable, getCoreRowModel, flexRender } from '@tanstack/react-table';
@@ -56,7 +57,7 @@ export default function LeavesTable({ data = [], loading, onEdit }) {
             : '—';
 
           const fullName =
-            emp?.full_name ||
+            resolveEmployeeDisplayName(emp) ||
             row.original.employeeName ||
             '';
 
@@ -133,7 +134,7 @@ export default function LeavesTable({ data = [], loading, onEdit }) {
         header: t('tables.headers.replacement'),
         cell: ({ row }) => (
           <span>
-            {row.original.replaced_employee?.full_name || '—'}
+            {resolveEmployeeDisplayName(row.original.replaced_employee) || '—'}
           </span>
         ),
       },

@@ -1,5 +1,7 @@
 'use client';
 
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
+
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -14,7 +16,7 @@ import DeactivateEmployeeModal from '@/features/employees/components/DeactivateE
 ======================= */
 
 function getFullName(r) {
-  return r?.full_name || r?.applicant?.full_name_ar || '—';
+  return resolveEmployeeDisplayName(r) || '—';
 }
 
 function getInitials(name) {
@@ -226,7 +228,7 @@ export default function PositionEmployeesTables({ employeesRes, loading, onRefre
       id: e.id,
       code: e.code || `PR-${e.id}`,
 
-      full_name: e?.full_name || e?.applicant?.full_name_ar || '—',
+      full_name: resolveEmployeeDisplayName(e) || '—',
 
       imageUrl: e?.applicant?.profile_image || null,
       department: e?.department?.name_ar || e?.department?.name_en || '—',

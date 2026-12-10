@@ -1,3 +1,4 @@
+import { getEmployeeNameFromParts } from '@/lib/utils/employeeDisplayName';
 import i18n from '@/i18n';
 import { formatMonthsDuration } from '@/utils/durationLabels';
 import {
@@ -199,7 +200,7 @@ export const prepareDetailsData = (
 
   const localizedFullName =
     resolveEmployeeDisplayName({ ...emp, applicant }, { preferArabic }) ||
-    `${applicant.first_name || ''} ${applicant.middle_name || ''} ${applicant.last_name || ''}`
+    getEmployeeNameFromParts(applicant)
       .trim() ||
     profile.full_name ||
     profile.name ||

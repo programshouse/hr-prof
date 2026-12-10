@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import {
   useMutation,
   useQuery,
@@ -16,27 +17,12 @@ export function useManagers() {
         await managersApi.getManagers();
 
       return managers.map((manager) => {
-        const firstName =
-          manager.applicant?.first_name || '';
-
-        const middleName =
-          manager.applicant?.middle_name || '';
-
-        const lastName =
-          manager.applicant?.last_name || '';
-
         const applicantId =
           manager.applicant?.id ||
           manager.applicant_id ||
           '';
 
-        const fullName = [
-          firstName,
-          middleName,
-          lastName,
-        ]
-          .filter(Boolean)
-          .join(' ');
+        const fullName = resolveEmployeeDisplayName(manager);
 
         const formattedName =
           manager.id

@@ -1,6 +1,8 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
+
 export function getEmployeeDisplayName(person) {
   if (!person) return '';
-  const name = person?.name ?? person?.full_name ?? person?.formatted_name ?? '';
+  const name = resolveEmployeeDisplayName(person) || person?.formatted_name || '';
   if (typeof name === 'string' && name.trim()) return name.trim();
   if (person?.id != null) return `#${person.id}`;
   return '—';

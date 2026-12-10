@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 // src/features/leaves/hooks/useLeavesQuery.js
 import { useQuery } from '@tanstack/react-query';
 import axiosClient from '@/services/http/axiosClient';
@@ -28,14 +29,11 @@ export function useLeavesQuery(filters = {}) {
       // Build full employee names and avatar URLs
       const rowsWithEmployeeData = rows.map((leave) => {
         const applicant = leave.employee?.applicant;
-        const fullName = applicant
-          ? [applicant.first_name, applicant.last_name].filter(Boolean).join(' ')
-          : 'Unknown Employee';
+        const fullName = resolveEmployeeDisplayName(applicant) || resolveEmployeeDisplayName(leave.employee) || resolveEmployeeDisplayName(leave) || 'Unknown Employee';
 
         const replacedApplicant = leave.replaced_employee?.applicant;
         const replacedFullName = replacedApplicant
-          ? [replacedApplicant.first_name, replacedApplicant.last_name].filter(Boolean).join(' ')
-          : null;
+          ? resolveEmployeeDisplayName(replacedApplicant) : null;
 
         return {
           ...leave,
@@ -72,11 +70,7 @@ export function useLeaveQuery(id) {
       const leave = res.data?.data || res.data;
 
       const applicant = leave.employee?.applicant;
-      const fullName = applicant
-        ? [applicant.first_name, applicant.middle_name, applicant.last_name]
-            .filter(Boolean)
-            .join(' ')
-        : 'Unknown Employee';
+      const fullName = resolveEmployeeDisplayName(applicant) || resolveEmployeeDisplayName(leave.employee) || resolveEmployeeDisplayName(leave) || 'Unknown Employee';
 
       return {
         ...leave,

@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -46,6 +47,7 @@ const dateOnly = (value) =>
     : '—';
 
 const employeeName = (row) =>
+  resolveEmployeeDisplayName(row) ||
   row?.full_name ||
   row?.name ||
   row?.full_name_ar ||

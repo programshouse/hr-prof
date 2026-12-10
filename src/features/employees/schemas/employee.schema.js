@@ -399,7 +399,7 @@ export const employeeSchema = z
     full_name_ar: requiredString,
 
     first_name: requiredString,
-    middle_name: optionalString,
+    middle_name: z.string().trim().min(1, 'This field is required'),
     last_name: requiredString,
     preferred_name: optionalString,
     national_id: requiredString,

@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 // src/features/assets/components/AssetEmployeeTable.jsx
 import {
   Table,
@@ -47,26 +48,7 @@ const fmtDate = (v) => {
 };
 
 function getEmployeeName(emp, applicant, preferArabic) {
-  if (preferArabic) {
-    return (
-      applicant.full_name_ar?.trim() ||
-      emp.full_name_ar?.trim() ||
-      applicant.name?.trim() ||
-      emp.name?.trim() ||
-      [applicant.first_name, applicant.middle_name, applicant.last_name].filter(Boolean).join(" ").trim() ||
-      [emp.first_name, emp.middle_name, emp.last_name].filter(Boolean).join(" ").trim() ||
-      ""
-    );
-  }
-
-  return (
-    applicant.name?.trim() ||
-    emp.name?.trim() ||
-    [applicant.first_name, applicant.last_name].filter(Boolean).join(" ").trim() ||
-    [applicant.first_name, applicant.middle_name, applicant.last_name].filter(Boolean).join(" ").trim() ||
-    [emp.first_name, emp.last_name].filter(Boolean).join(" ").trim() ||
-    ""
-  );
+  return resolveEmployeeDisplayName({ ...emp, applicant }, { preferArabic });
 }
 
 function getPositionLabel(emp, applicant, preferArabic) {

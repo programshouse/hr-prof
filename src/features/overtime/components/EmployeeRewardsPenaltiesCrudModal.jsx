@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
@@ -95,7 +96,7 @@ export default function EmployeeRewardsPenaltiesCrudModal({
           employee: {
             ...(row?.employee || {}),
             full_name:
-              row?.employee?.full_name ||
+              resolveEmployeeDisplayName(row?.employee) ||
               row?.employeeName ||
               employeeName ||
               '—',
@@ -113,7 +114,7 @@ export default function EmployeeRewardsPenaltiesCrudModal({
           employee: {
             ...(row?.employee || {}),
             full_name:
-              row?.employee?.full_name ||
+              resolveEmployeeDisplayName(row?.employee) ||
               row?.employeeName ||
               employeeName ||
               '—',

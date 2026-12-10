@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 // src/features/penalties/hooks/usePenaltiesQuery.js
 import { useQuery } from '@tanstack/react-query';
 import axiosClient from '@/services/http/axiosClient';
@@ -28,11 +29,7 @@ export function usePenaltiesQuery(filters = {}) {
       // Build full employee names and avatar URLs
       const rowsWithEmployeeData = rows.map((penalty) => {
         const applicant = penalty.employee?.applicant;
-        const fullName = applicant
-          ? [applicant.first_name, applicant.middle_name, applicant.last_name]
-              .filter(Boolean)
-              .join(' ')
-          : 'Unknown Employee';
+        const fullName = resolveEmployeeDisplayName(applicant) || resolveEmployeeDisplayName(penalty.employee) || resolveEmployeeDisplayName(penalty) || 'Unknown Employee';
 
         return {
           ...penalty,
@@ -65,11 +62,7 @@ export function usePenaltyQuery(id) {
       const penalty = res.data?.data || res.data;
 
       const applicant = penalty.employee?.applicant;
-      const fullName = applicant
-        ? [applicant.first_name, applicant.middle_name, applicant.last_name]
-            .filter(Boolean)
-            .join(' ')
-        : 'Unknown Employee';
+      const fullName = resolveEmployeeDisplayName(applicant) || resolveEmployeeDisplayName(penalty.employee) || resolveEmployeeDisplayName(penalty) || 'Unknown Employee';
 
       return {
         ...penalty,

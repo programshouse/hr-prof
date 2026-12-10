@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import { useQuery } from '@tanstack/react-query';
 import { activityLogsApi } from '../api/activityLogsApi';
 
@@ -14,13 +15,7 @@ function getTargetEntity(log) {
 function getTargetName(log) {
   const entity = getTargetEntity(log);
 
-  if (entity?.full_name) return entity.full_name;
-
-  const firstName = entity?.first_name || '';
-  const middleName = entity?.middle_name || '';
-  const lastName = entity?.last_name || '';
-
-  const combinedName = [firstName, middleName, lastName].filter(Boolean).join(' ').trim();
+  const combinedName = resolveEmployeeDisplayName(entity);
   if (combinedName) return combinedName;
 
   if (log?.old_values?.full_name) return log.old_values.full_name;

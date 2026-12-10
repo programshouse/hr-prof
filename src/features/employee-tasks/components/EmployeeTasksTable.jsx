@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import { Edit, Eye, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
@@ -28,29 +29,18 @@ const statusStyles = {
 };
 
 const getTaskEmployeeNames = (item) => {
-  if (item?.employee_name) return item.employee_name;
-  if (item?.employee?.name) return item.employee.name;
-  if (item?.employee?.employee_name) return item.employee.employee_name;
-
   const employees =
     item?.employees || item?.assigned_employees || item?.assignedEmployees || [];
 
   if (Array.isArray(employees) && employees.length > 0) {
     const names = employees
-      .map(
-        (employee) =>
-          employee?.employee_name ||
-          employee?.full_name ||
-          employee?.name ||
-          employee?.name_en ||
-          employee?.name_ar
-      )
+      .map((employee) => resolveEmployeeDisplayName(employee))
       .filter(Boolean);
 
     if (names.length > 0) return names.join(', ');
   }
 
-  return '—';
+  return resolveEmployeeDisplayName(item?.employee) || item?.employee_name || '—';
 };
 
 const normalizeDateValue = (value) => {

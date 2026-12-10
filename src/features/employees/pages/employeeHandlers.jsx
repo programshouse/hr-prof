@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import i18n from '@/i18n';
 import { formatMonthsDuration } from '@/utils/durationLabels';
 
@@ -29,7 +30,7 @@ export const getHeaderEmployeeData = (profile, shifts = []) => {
   const employmentType = shift?.name_en || profile.shift || "";
 
   return {
-    name: profile.full_name || profile.name || "",
+    name: resolveEmployeeDisplayName(profile) || "",
     role: profile.title || "",
     avatarUrl: profile.image || "",
     employeeId: profile.employee_id || "",
@@ -126,7 +127,7 @@ export const prepareDetailsData = (profile, _shifts = []) => {
   ============================================== */
   const basic = {
     firstName: profile.first_name || "",
-    full_name: profile.full_name || profile.name || "",
+    full_name: resolveEmployeeDisplayName(profile) || "",
     employeeId: profile.employee_id || profile.employeeCode || "",
     birth_date: profile.birth_date || "",
     maritalStatus: profile.marital_status || "",

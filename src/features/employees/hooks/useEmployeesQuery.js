@@ -1,3 +1,5 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
+import { getEmployeeNameFromParts } from '@/lib/utils/employeeDisplayName';
 // src/features/employees/hooks/useEmployeesQuery.js
 
 import { useQuery } from '@tanstack/react-query';
@@ -289,11 +291,12 @@ export function useEmployeeQuery(id) {
 
       const fullName =
 
+        resolveEmployeeDisplayName(apiEmp) ||
         apiEmp.full_name ||
 
         apiEmp.applicant?.preferred_name ||
 
-        `${apiEmp.applicant?.first_name || ''} ${apiEmp.applicant?.last_name || ''}`.trim() ||
+        getEmployeeNameFromParts(apiEmp.applicant) ||
 
         'Employee';
 

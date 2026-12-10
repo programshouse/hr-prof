@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import { useQuery } from '@tanstack/react-query';
 import axiosClient from '@/services/http/axiosClient';
 import { buildAvatarUrl } from '@/lib/utils/avatarUtils';
@@ -28,9 +29,7 @@ export function useOvertimeQuery(filters = {}) {
       // Build full employee names and avatar URLs
       const rowsWithEmployeeData = rows.map((ot) => {
         const applicant = ot.employee?.applicant;
-        const fullName = applicant
-          ? [applicant.first_name, applicant.last_name].filter(Boolean).join(' ')
-          : 'Unknown Employee';
+        const fullName = resolveEmployeeDisplayName(applicant) || resolveEmployeeDisplayName(ot.employee) || resolveEmployeeDisplayName(ot) || 'Unknown Employee';
 
         return {
           ...ot,
@@ -63,9 +62,7 @@ export function useOvertimeRequestQuery(id) {
       const ot = res.data?.data || res.data;
 
       const applicant = ot.employee?.applicant;
-      const fullName = applicant
-        ? [applicant.first_name, applicant.last_name].filter(Boolean).join(' ')
-        : 'Unknown Employee';
+      const fullName = resolveEmployeeDisplayName(applicant) || resolveEmployeeDisplayName(ot.employee) || resolveEmployeeDisplayName(ot) || 'Unknown Employee';
 
       return {
         ...ot,

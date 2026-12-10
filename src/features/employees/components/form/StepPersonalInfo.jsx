@@ -127,7 +127,7 @@ export default function StepPersonalInfo({ setValue, watch }) {
         </FormField>
 
         {/* Middle Name */}
-        <FormField name="middle_name" label={t('common.middleName')}>
+        <FormField name="middle_name" label={t('common.middleName')} required>
           {({ field }) => <Input {...field} id="middle_name" className="h-9 text-sm" />}
         </FormField>
 

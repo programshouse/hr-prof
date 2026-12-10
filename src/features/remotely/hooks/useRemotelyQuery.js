@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 // src/features/remotely/hooks/useRemotelyQuery.js
 import { useQuery } from '@tanstack/react-query';
 import axiosClient from '@/services/http/axiosClient';
@@ -28,9 +29,7 @@ export function useRemotelyQuery(filters = {}) {
 
       const rowsWithEmployeeData = rows.map((remotely) => {
         const applicant = remotely.employee?.applicant;
-        const fullName = applicant
-          ? [applicant.first_name, applicant.last_name].filter(Boolean).join(' ')
-          : 'Unknown Employee';
+        const fullName = resolveEmployeeDisplayName(applicant) || resolveEmployeeDisplayName(remotely.employee) || resolveEmployeeDisplayName(remotely) || 'Unknown Employee';
 
         return {
           ...remotely,
@@ -63,11 +62,7 @@ export function useRemotelyDetailQuery(id) {
       const remotely = res.data?.data || res.data;
 
       const applicant = remotely.employee?.applicant;
-      const fullName = applicant
-        ? [applicant.first_name, applicant.middle_name, applicant.last_name]
-            .filter(Boolean)
-            .join(' ')
-        : 'Unknown Employee';
+      const fullName = resolveEmployeeDisplayName(applicant) || resolveEmployeeDisplayName(remotely.employee) || resolveEmployeeDisplayName(remotely) || 'Unknown Employee';
 
       return {
         ...remotely,

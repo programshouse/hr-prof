@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import { useQuery } from '@tanstack/react-query';
 import axiosClient from '@/services/http/axiosClient';
 import { buildAvatarUrl } from '@/lib/utils/avatarUtils';
@@ -28,9 +29,7 @@ export function useLoansQuery(filters = {}) {
       // Build full employee names and avatar URLs
       const rowsWithEmployeeData = rows.map((loan) => {
         const applicant = loan.employee?.applicant;
-        const fullName = applicant
-          ? [applicant.first_name, applicant.last_name].filter(Boolean).join(' ')
-          : 'Unknown Employee';
+        const fullName = resolveEmployeeDisplayName(applicant) || resolveEmployeeDisplayName(loan.employee) || resolveEmployeeDisplayName(loan) || 'Unknown Employee';
 
         return {
           ...loan,
@@ -63,9 +62,7 @@ export function useLoanQuery(id) {
       const loan = res.data?.data || res.data;
 
       const applicant = loan.employee?.applicant;
-      const fullName = applicant
-        ? [applicant.first_name, applicant.last_name].filter(Boolean).join(' ')
-        : 'Unknown Employee';
+      const fullName = resolveEmployeeDisplayName(applicant) || resolveEmployeeDisplayName(loan.employee) || resolveEmployeeDisplayName(loan) || 'Unknown Employee';
 
       return {
         ...loan,

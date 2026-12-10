@@ -1,3 +1,4 @@
+import { getEmployeePreferredName, resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -41,7 +42,7 @@ export default function TrackerReportModal({ remote, onClose }) {
       <DialogContent dir={ar ? 'rtl' : 'ltr'} className="sm:max-w-[1150px] max-h-[90vh] overflow-y-auto">
         <DialogHeader className="pe-8">
           <DialogTitle>{label('Tracker Report', 'تقرير التراكر')}</DialogTitle>
-          <DialogDescription>{report?.employee_name || remote.employee?.full_name || remote.employeeName || '—'} · #{report?.employee_code || remote.employee?.code || '—'}</DialogDescription>
+          <DialogDescription>{getEmployeePreferredName(report) || getEmployeePreferredName(remote) || report?.employee_name || resolveEmployeeDisplayName(remote.employee) || remote.employeeName || '—'} · #{report?.employee_code || remote.employee?.code || '—'}</DialogDescription>
         </DialogHeader>
         {isPending ? <p role="status" className="py-12 text-center">{label('Loading tracker report…', 'جارٍ تحميل تقرير التراكر…')}</p> : isError ? (
           <div role="alert" className="space-y-3 py-8 text-center">

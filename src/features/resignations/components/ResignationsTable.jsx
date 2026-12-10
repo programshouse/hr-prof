@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import { useMemo, useState } from 'react';
 import { Pencil, Trash } from 'lucide-react';
 import { useReactTable, getCoreRowModel, flexRender } from '@tanstack/react-table';
@@ -53,7 +54,7 @@ export default function ResignationsTable({ data = [], loading, onEdit }) {
                 : department.name_en)
             : '—';
 
-          const fullName = emp?.full_name || '—';
+          const fullName = resolveEmployeeDisplayName(emp) || '—';
 
           return (
             <div className="flex items-center gap-3">

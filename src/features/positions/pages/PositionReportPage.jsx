@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 // src/features/positions/pages/PositionReportPage.jsx
 'use client';
 
@@ -26,10 +27,7 @@ function toApiDate(value) {
 }
 
 function getFullName(applicant) {
-  const first = applicant?.first_name || '';
-  const middle = applicant?.middle_name || '';
-  const last = applicant?.last_name || '';
-  return [first, middle, last].filter(Boolean).join(' ').trim() || '—';
+  return resolveEmployeeDisplayName(applicant) || '—';
 }
 
 /* =======================

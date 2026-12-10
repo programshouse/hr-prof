@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 // src/features/penalties/components/PenaltiesTable.jsx
 
 import { useMemo, useState } from 'react';
@@ -60,7 +61,7 @@ export default function PenaltiesTable({
       cell: ({ row }) => {
         const emp = row.original.employee;
 
-        const fullName = emp?.full_name || '—';
+        const fullName = resolveEmployeeDisplayName(emp) || '—';
 
         const department = departments.find(
           (d) => String(d.id) === String(emp?.department_id)

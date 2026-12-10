@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName, getEmployeePreferredName } from '@/lib/utils/employeeDisplayName';
 import { forwardRef, useImperativeHandle } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -121,10 +122,10 @@ const ViewTaskDialog = forwardRef(
       'Task Name';
 
     const employeeName =
+      getEmployeePreferredName(task) ||
+      resolveEmployeeDisplayName(task?.employee) ||
       task?.employee_name ||
       task?.employee?.name ||
-      task?.employee?.applicant?.full_name_ar ||
-      task?.employee?.applicant?.first_name ||
       '—';
 
     const startDate = task?.start_date || task?.startDate;

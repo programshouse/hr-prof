@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -29,7 +30,7 @@ function EmployeeCell({
   onNavigate,
 }) {
   const name =
-    row.original?.name || '—';
+    resolveEmployeeDisplayName(row.original) || '—';
 
   const code =
     row.original?.code || '—';

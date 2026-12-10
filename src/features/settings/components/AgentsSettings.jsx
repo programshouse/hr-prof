@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 ﻿// src/features/settings/components/AgentsSettings.jsx
 
 import { useMemo, useState } from 'react';
@@ -105,35 +106,12 @@ function getManagerDisplayName(manager) {
     return '';
   }
 
-  const applicantName = [
-    manager.applicant?.first_name,
-    manager.applicant?.middle_name,
-    manager.applicant?.last_name,
-  ]
-    .filter(Boolean)
-    .join(' ');
-
-  return (
-    manager.full_name ||
-    manager.employee_name ||
-    manager.formatted_name ||
-    applicantName ||
-    ''
-  );
+  return resolveEmployeeDisplayName(manager) || manager.formatted_name || '';
 }
 
 
 function getEmployeeDisplayName(employee) {
-  if (!employee) {
-    return '';
-  }
-
-  return (
-    employee.employee_name ||
-    employee.full_name ||
-    employee.name ||
-    ''
-  );
+  return resolveEmployeeDisplayName(employee);
 }
 
 

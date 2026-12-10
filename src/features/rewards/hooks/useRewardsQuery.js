@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 // src/features/rewards/hooks/useRewardsQuery.js
 import { useQuery } from '@tanstack/react-query';
 import axiosClient from '@/services/http/axiosClient';
@@ -28,11 +29,7 @@ export function useRewardsQuery(filters = {}) {
       // Build full employee names and avatar URLs
       const rowsWithEmployeeData = rows.map((reward) => {
         const applicant = reward.employee?.applicant;
-        const fullName = applicant
-          ? [applicant.first_name, applicant.middle_name, applicant.last_name]
-              .filter(Boolean)
-              .join(' ')
-          : 'Unknown Employee';
+        const fullName = resolveEmployeeDisplayName(applicant) || resolveEmployeeDisplayName(reward.employee) || resolveEmployeeDisplayName(reward) || 'Unknown Employee';
 
         return {
           ...reward,
@@ -65,11 +62,7 @@ export function useRewardQuery(id) {
       const reward = res.data?.data || res.data;
 
       const applicant = reward.employee?.applicant;
-      const fullName = applicant
-        ? [applicant.first_name, applicant.middle_name, applicant.last_name]
-            .filter(Boolean)
-            .join(' ')
-        : 'Unknown Employee';
+      const fullName = resolveEmployeeDisplayName(applicant) || resolveEmployeeDisplayName(reward.employee) || resolveEmployeeDisplayName(reward) || 'Unknown Employee';
 
       return {
         ...reward,

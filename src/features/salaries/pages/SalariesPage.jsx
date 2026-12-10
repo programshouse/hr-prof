@@ -38,6 +38,7 @@ import SalariesFilters from '../components/SalariesFilters';
 import SalariesTable from '../components/SalariesTable';
 
 import { salariesApi } from '../api/salariesApi';
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 
 import MonthLockButton from '../components/MonthLockButton';
 import MonthPublishButton from '../components/MonthPublishButton';
@@ -269,6 +270,7 @@ export default function SalariesPage() {
     return rows.map(
       (row) => ({
         ...row,
+        name: resolveEmployeeDisplayName(row) || row.name || '',
 
         penalties:
           row?.penalties ??

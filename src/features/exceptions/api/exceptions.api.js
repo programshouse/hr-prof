@@ -1,3 +1,5 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
+import { getEmployeeNameFromParts } from '@/lib/utils/employeeDisplayName';
 import axiosClient from '@/services/http/axiosClient';
 
 export const exceptionsApi = {
@@ -60,12 +62,10 @@ export const exceptionsApi = {
       const overrides = employee?.schedule_overrides ?? [];
       const applicant = employee?.applicant ?? {};
       const employeeDisplayName =
+        resolveEmployeeDisplayName(employee) ||
         applicant.full_name ||
         applicant.full_name_ar ||
-        [applicant.first_name, applicant.middle_name, applicant.last_name]
-          .map((part) => String(part || '').trim())
-          .filter(Boolean)
-          .join(' ') ||
+        getEmployeeNameFromParts(applicant)||
         employee.name ||
         'Unknown Employee';
 

@@ -1,3 +1,4 @@
+import { getEmployeeNameFromParts } from '@/lib/utils/employeeDisplayName';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
@@ -17,8 +18,8 @@ const buildDefaultOptionLabel =
     resolveEntityDisplayName(option, { preferArabic }) ||
     option?.employee_name ||
     option?.full_name ||
-    (option?.first_name && option?.last_name
-      ? `${option.first_name} ${option.last_name}`
+    (option?.first_name
+      ? getEmployeeNameFromParts(option)
       : '') ||
     '—';
 

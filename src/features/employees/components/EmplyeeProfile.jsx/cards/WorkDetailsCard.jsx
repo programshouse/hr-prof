@@ -1,3 +1,4 @@
+import { getEmployeeNameFromParts } from '@/lib/utils/employeeDisplayName';
 import React from 'react';
 import { Check, ChevronsUpDown } from 'lucide-react';
 import EmployeeInfoCard from '@/components/ui/employeeInfoCard';
@@ -169,9 +170,7 @@ export default function WorkDetailsCard({
     resolveEmployeeDisplayName(m?.applicant ? m : { applicant: m?.applicant ?? m, ...m }, {
       preferArabic,
     }) ||
-    [m?.applicant?.first_name, m?.applicant?.middle_name, m?.applicant?.last_name]
-      .filter(Boolean)
-      .join(' ');
+    getEmployeeNameFromParts(m?.applicant);
 
   const currentManager = React.useMemo(() => {
     const id = work?.manager_id;

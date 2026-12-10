@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -34,7 +35,7 @@ function formatMoney(value) {
 }
 
 function EmployeeMiniCard({ employee }) {
-  const name = employee?.full_name || '—';
+  const name = resolveEmployeeDisplayName(employee) || '—';
   const code = employee?.code || '—';
 
   return (

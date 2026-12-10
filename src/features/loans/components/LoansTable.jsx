@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import { useMemo, useState } from 'react';
 import { Pencil, Trash } from 'lucide-react';
 import { useReactTable, getCoreRowModel, flexRender } from '@tanstack/react-table';
@@ -73,14 +74,14 @@ export default function LoansTable({ data = [], loading, onEdit }) {
           return (
             <div className="flex items-center gap-3">
               <img
-                src={`https://ui-avatars.com/api/?name=${emp?.full_name || 'Employee'}`}
-                alt={emp?.full_name || 'Employee'}
+                src={`https://ui-avatars.com/api/?name=${resolveEmployeeDisplayName(emp) || 'Employee'}`}
+                alt={resolveEmployeeDisplayName(emp) || 'Employee'}
                 className="size-9 rounded-full object-cover"
               />
 
               <div className="flex flex-col">
                 <span className="font-medium text-gray-900">
-                  {emp?.full_name || 'Unknown Employee'}
+                  {resolveEmployeeDisplayName(emp) || 'Unknown Employee'}
                 </span>
 
                 <span className="text-primary text-xs font-medium">
