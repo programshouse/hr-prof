@@ -20,6 +20,7 @@ import {
 import {
   formatInsuranceMoney,
   formatInsurancePercent,
+  formatInsuranceStartDate,
   getEmployeeInitials,
 } from '../utils/insuranceEmployeesUtils';
 
@@ -84,6 +85,11 @@ export default function InsuranceEmployeesTable({
             }
           />
         ),
+      },
+      {
+        accessorKey: 'insurance_start_date',
+        header: t('employees.form.insuranceStartDate'),
+        cell: ({ getValue }) => formatInsuranceStartDate(getValue()),
       },
       {
         accessorKey:
@@ -229,7 +235,7 @@ export default function InsuranceEmployeesTable({
 
               <TableRow className="border-t-2 border-indigo-100 bg-indigo-50/60 hover:bg-indigo-50/60">
                 <TableCell
-                  colSpan={2}
+                  colSpan={3}
                   className="py-4 text-sm font-bold text-slate-900"
                 >
                   {t(
