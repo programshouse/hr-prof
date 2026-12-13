@@ -18,14 +18,21 @@ export async function exportApplicantProfile({
   }
   const isRTL = String(i18n?.language || '').toLowerCase().startsWith('ar');
   const source = rawData?.data?.applicant ?? rawData?.data ?? rawData?.applicant ?? rawData ?? {};
-  const cvUrl = applicant.documents?.find(d => String(d?.label || '').toUpperCase() === 'CV')?.url || applicant.cv || source.cv || null;
-  const certificationUrl = applicant.documents?.find(d => String(d?.label || '').toUpperCase() === 'CERTIFICATION')?.url || applicant.certification_attatchment || source.certification_attatchment || null;
+  const toArray = value => Array.isArray(value)
+    ? value
+    : value && typeof value === 'object'
+      ? Object.values(value)
+      : [];
+  const documents = toArray(applicant.documents != null ? applicant.documents : source.documents);
+  const cvUrl = documents.find(d => String(d?.label || '').toUpperCase() === 'CV')?.url || applicant.cv || source.cv || null;
+  const certificationUrl = documents.find(d => String(d?.label || '').toUpperCase() === 'CERTIFICATION')?.url || applicant.certification_attatchment || source.certification_attatchment || null;
   const coverLetter = applicant.coverLetter || source.cover_letter;
+  const links = toArray(applicant.links != null ? applicant.links : source.links);
   const additional = [
     ['CV / Resume', cvUrl || 'Not Uploaded'],
     ['Certification Attachment', certificationUrl],
     ['Cover Letter', coverLetter],
-    ...(applicant.links || []).map(link => [link.label || 'Profile Link', link.url]),
+    ...links.map(link => [link?.label || 'Profile Link', link?.url]),
   ];
   const signature = (role, key, rawKey) => {
     const custom = customSignatures?.[key] || {};

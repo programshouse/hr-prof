@@ -311,6 +311,10 @@ export async function exportApplicantFormPdf({ applicant, rawData, companyName, 
   const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4', compress: true });
   const fonts = await registerPdfFonts(doc);
   const form = buildApplicantFormData(applicant, rawData, { companyName });
-  drawApplicantForm(doc, form, { fonts, additional, signatures });
+  drawApplicantForm(doc, form, {
+    fonts,
+    additional: Array.isArray(additional) ? additional : [],
+    signatures: Array.isArray(signatures) ? signatures : [],
+  });
   doc.save(`${fileName}.pdf`);
 }
