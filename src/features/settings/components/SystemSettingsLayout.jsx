@@ -1,3 +1,4 @@
+import { extractListRows } from '@/utils/extractListRows';
 // src/features/setting/SystemSettingsLayout.jsx
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -270,22 +271,22 @@ export default function SystemSettingsLayout() {
 
   // ----- normalized lists -----
   const departmentsList = useMemo(
-    () => (departmentItems || []).filter((it) => getCanonicalName(it)),
+    () => extractListRows(departmentItems, ['departments']).filter((it) => getCanonicalName(it)),
     [departmentItems]
   );
 
   const branchesList = useMemo(
-    () => (branchItems || []).filter((it) => getCanonicalName(it)),
+    () => extractListRows(branchItems, ['branches']).filter((it) => getCanonicalName(it)),
     [branchItems]
   );
 
   const positionsList = useMemo(
-    () => (positionItems || []).filter((it) => getCanonicalName(it, { preferTitle: true })),
+    () => extractListRows(positionItems, ['positions']).filter((it) => getCanonicalName(it, { preferTitle: true })),
     [positionItems]
   );
 
   const shiftsList = useMemo(
-    () => (shiftItems || []).filter((it) => getCanonicalName(it)),
+    () => extractListRows(shiftItems, ['shifts']).filter((it) => getCanonicalName(it)),
     [shiftItems]
   );
 
@@ -426,7 +427,7 @@ export default function SystemSettingsLayout() {
 
     if (!q) return departmentItems || [];
 
-    return (departmentItems || []).filter((item) => {
+    return extractListRows(departmentItems, ['departments']).filter((item) => {
       const en = getCanonicalName(item).toLowerCase();
       const ar = (item.name_ar || '').toLowerCase();
       const localized = getLocalizedName(item, isRTL).toLowerCase();
@@ -453,7 +454,7 @@ export default function SystemSettingsLayout() {
     const posObj =
       typeof position === 'object' && position !== null
         ? position
-        : (positionItems || []).find((p) =>
+        : extractListRows(positionItems, ['positions']).find((p) =>
             matchesLocalizedName(p, String(position), { preferTitle: true })
           );
 
@@ -612,7 +613,7 @@ export default function SystemSettingsLayout() {
     const obj =
       typeof shift === 'object' && shift !== null
         ? shift
-        : (shiftItems || []).find((it) => matchesLocalizedName(it, String(shift)));
+        : extractListRows(shiftItems, ['shifts']).find((it) => matchesLocalizedName(it, String(shift)));
 
     setShiftEditTarget(obj || { name_en: typeof shift === 'string' ? shift : '' });
     setShiftModalKey((prev) => prev + 1);
@@ -1000,7 +1001,7 @@ export default function SystemSettingsLayout() {
                     >
                       <span className={selectedDepartmentIdForPosition ? '' : 'text-slate-400'}>
                         {(() => {
-                          const selectedDept = (departmentItems || []).find(
+                          const selectedDept = extractListRows(departmentItems, ['departments']).find(
                             (d) => String(d.id) === String(selectedDepartmentIdForPosition)
                           );
 

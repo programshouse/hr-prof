@@ -1,3 +1,4 @@
+import { extractListRows } from '@/utils/extractListRows';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -10,9 +11,7 @@ import {
 } from '@/components/ui/select';
 import { Search, X } from 'lucide-react';
 import { useState } from 'react';
-import { useAllDepartments } from '@/shared/hooks';
-import { useQuery } from '@tanstack/react-query';
-import { salaryMethodApi } from '@/features/settings/api/salary-method.api';
+import { useAllDepartments, useAllSalaryMethods } from '@/shared/hooks';
 
 function SearchableSelect({
   value,
@@ -57,7 +56,7 @@ function SearchableSelect({
     );
   };
 
-  const filteredOptions = (options || []).filter((option) =>
+  const filteredOptions = extractListRows(options, ['options']).filter(option => option != null).filter((option) =>
     String(resolveLabel(option))
       .toLowerCase()
       .includes(searchTerm.toLowerCase())
@@ -132,14 +131,7 @@ export default function AccountantSheetFilters({ filters, onFiltersChange }) {
 
   const { data: departments = [] } = useAllDepartments();
 
-  const { data: salaryMethodsResponse = [] } = useQuery({
-    queryKey: ['salary-methods'],
-    queryFn: () => salaryMethodApi.getSalaryMethods(),
-  });
-
-  const salaryMethodItems = Array.isArray(salaryMethodsResponse)
-    ? salaryMethodsResponse
-    : salaryMethodsResponse?.data || [];
+  const { data: salaryMethodItems = [] } = useAllSalaryMethods();
 
   const salaryMethodOptions = salaryMethodItems.map((item) => {
     if (typeof item === 'string') {

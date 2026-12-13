@@ -1,3 +1,4 @@
+import { extractListRows } from '@/utils/extractListRows';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -49,7 +50,7 @@ function SearchableSelect({
     );
   };
 
-  const filteredOptions = options.filter((option) =>
+  const filteredOptions = extractListRows(options, ['options']).filter(option => option != null).filter((option) =>
     getOptionLabel(option).toLowerCase().includes(searchTerm.toLowerCase())
   );
 

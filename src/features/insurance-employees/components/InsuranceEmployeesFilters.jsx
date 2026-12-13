@@ -1,3 +1,4 @@
+import { extractListRows } from '@/utils/extractListRows';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Search, X } from 'lucide-react';
@@ -64,9 +65,9 @@ function SearchableSelect({
 
   const filteredOptions = useMemo(() => {
     const query = searchTerm.trim().toLowerCase();
-    if (!query) return options;
+    if (!query) return extractListRows(options, ['options']).filter(option => option != null);
 
-    return options.filter((option) => resolveLabel(option).toLowerCase().includes(query));
+    return extractListRows(options, ['options']).filter(option => option != null).filter((option) => resolveLabel(option).toLowerCase().includes(query));
   }, [options, searchTerm]);
 
   const handleOpenChange = (open) => {

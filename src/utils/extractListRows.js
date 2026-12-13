@@ -49,6 +49,12 @@ export function extractListRows(payload, preferredKeys = []) {
       if (found) return found;
     }
 
+    // PHP can serialize a list with non-consecutive numeric keys as an object.
+    // Do not turn ordinary record/metadata objects into lists.
+    const keys = Object.keys(node);
+    if (keys.length && keys.every(key => /^(0|[1-9]\d*)$/.test(key))) {
+      return Object.values(node);
+    }
     return null;
   };
 

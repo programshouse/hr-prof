@@ -1,3 +1,4 @@
+import { extractListRows } from '@/utils/extractListRows';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -51,7 +52,7 @@ function SearchableSelect({
   const filteredOptions = useMemo(() => {
     const term = (searchTerm || '').toLowerCase();
 
-    return (options || []).filter((option) =>
+    return extractListRows(options, ['options']).filter(option => option != null).filter((option) =>
       getOptionLabel(option).toLowerCase().includes(term)
     );
   }, [options, searchTerm, isArabic]);

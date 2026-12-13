@@ -1,3 +1,4 @@
+import { extractListRows } from '@/utils/extractListRows';
 // src/features/employees/components/EmployeeFilters.jsx
 
 import { useTranslation } from 'react-i18next';
@@ -91,9 +92,9 @@ function SearchableSelect({
       .trim()
       .toLowerCase();
 
-    if (!q) return options;
+    if (!q) return extractListRows(options, ['options']).filter(option => option != null);
 
-    return options.filter((option) =>
+    return extractListRows(options, ['options']).filter(option => option != null).filter((option) =>
       getLabel(option)
         .toLowerCase()
         .includes(q)

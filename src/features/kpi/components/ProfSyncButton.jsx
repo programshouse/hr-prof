@@ -1,3 +1,4 @@
+import { extractListRows } from '@/utils/extractListRows';
 import { useRef, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -55,7 +56,7 @@ export default function ProfSyncButton({ type, year: initialYear, month: initial
       );
     },
   });
-  const visible = (employees.data || []).filter(row => `${getEmployeeCode(row)} ${row.full_name || row.name || ''}`.toLowerCase().includes(search.toLowerCase()));
+  const visible = extractListRows(employees.data, ['employees']).filter(row => `${getEmployeeCode(row)} ${row.full_name || row.name || ''}`.toLowerCase().includes(search.toLowerCase()));
   const tr = (en, arabic) => ar ? arabic : en;
 
   // The HR API remains responsible for authorizing the sync request.
@@ -75,7 +76,7 @@ export default function ProfSyncButton({ type, year: initialYear, month: initial
       const payload = { year: Number(year), month: Number(month), dry_run: false };
       if (type === 'hours') {
         const codes = mode === 'all'
-          ? (employees.data || []).map(row => getEmployeeCode(row))
+          ? extractListRows(employees.data, ['employees']).map(row => getEmployeeCode(row))
           : selected;
         payload.employee_codes = [...new Set(codes.map(code => String(code).trim()).filter(Boolean))];
         if (!payload.employee_codes.length) {

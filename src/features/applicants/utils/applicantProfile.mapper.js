@@ -1,3 +1,4 @@
+import { extractListRows } from '@/utils/extractListRows';
 // src/features/applicants/utils/applicantProfile.mapper.js
 const FALLBACK = '—';
 
@@ -113,19 +114,11 @@ export function mapApplicantProfile(applicant) {
     },
 
     qualifications: {
-      experiences: Array.isArray(applicant.experiences)
-        ? applicant.experiences
-        : [],
-      skills: Array.isArray(applicant.skills)
-        ? applicant.skills
-        : [],
+      experiences: extractListRows(applicant.experiences, ['experiences']).filter(item => item && typeof item === 'object'),
+      skills: extractListRows(applicant.skills, ['skills']).filter(item => item && typeof item === 'object'),
       soft_skills: [],
-      languages: Array.isArray(applicant.languages)
-        ? applicant.languages
-        : [],
-      educations: Array.isArray(applicant.educations)
-        ? applicant.educations
-        : [],
+      languages: extractListRows(applicant.languages, ['languages']).filter(item => item && typeof item === 'object'),
+      educations: extractListRows(applicant.educations, ['educations']).filter(item => item && typeof item === 'object'),
     },
 
     documents: [

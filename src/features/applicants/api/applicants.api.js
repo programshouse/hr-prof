@@ -63,7 +63,7 @@ export const applicantsApi = {
 
   getOne: async (id) => {
     const res = await axiosClient.get(`/applicants/${id}`);
-    return res.data?.data ?? res.data;
+    return res.data?.data?.applicant ?? res.data?.applicant ?? res.data?.data ?? res.data;
   },
 
   create: async (payload) => {

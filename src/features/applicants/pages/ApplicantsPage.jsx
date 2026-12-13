@@ -1,3 +1,4 @@
+import { extractListRows } from '@/utils/extractListRows';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Copy, Link2, Plus, Check, ExternalLink } from 'lucide-react';
@@ -80,7 +81,7 @@ export default function ApplicantsPage() {
   const deleteApplicant = useDeleteApplicant();
 
   const rows = useMemo(() => {
-    const list = data?.data ?? [];
+    const list = extractListRows(data, ['applicants']).filter(a => a && typeof a === 'object');
 
     return list.map((a) => {
       const fullName = [a.first_name, a.middle_name, a.last_name]
@@ -100,7 +101,7 @@ export default function ApplicantsPage() {
     });
   }, [data]);
 
-  const totalPages = data?.meta?.last_page || 1;
+  const totalPages = data?.meta?.last_page ?? data?.data?.meta?.last_page ?? data?.data?.last_page ?? data?.last_page ?? 1;
 
   const handleGenerateLink = async () => {
     if (!companyId) {

@@ -1,3 +1,4 @@
+import { extractListRows } from '@/utils/extractListRows';
 // Applicant-only paper application form. Never used by the employee export.
 import jsPDF from 'jspdf';
 import { registerPdfFonts } from '@/lib/export/pdfFonts';
@@ -40,7 +41,7 @@ function ageOn(birth, at) {
   return String(age);
 }
 function firstArray(...arrays) {
-  return arrays.find(a => Array.isArray(a) && a.length) || [];
+  return arrays.map(value => extractListRows(value).filter(item => item != null)).find(rows => rows.length) || [];
 }
 function human(value) { return formValue(value).replace(/_/g, ' '); }
 function skillName(item) { return pick(item?.name, item?.skill, item); }

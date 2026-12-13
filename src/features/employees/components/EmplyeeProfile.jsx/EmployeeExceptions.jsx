@@ -1,3 +1,4 @@
+import { extractListRows } from '@/utils/extractListRows';
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Calendar, Clock, AlertCircle, Edit, Trash2, Plus } from 'lucide-react';
@@ -82,7 +83,7 @@ export default function EmployeeExceptions({ employeeId, isLoading: parentLoadin
     try {
       setExceptionsLoading(true);
       const { data } = await exceptionsApi.getExceptions({ pageSize: 10000, employee_id: employeeId });
-      const own = (data || []).filter(
+      const own = extractListRows(data, ['exceptions']).filter(
         (item) => String(item.employee_id) === String(employeeId)
       );
       setExceptions(own);

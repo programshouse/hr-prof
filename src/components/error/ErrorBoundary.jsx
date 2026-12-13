@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { retryStaleChunk } from '@/utils/chunkRecovery';
 import { useRouteError, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -6,6 +8,13 @@ import { AlertTriangle, Home, RefreshCw } from 'lucide-react';
 export function ErrorBoundary() {
   const error = useRouteError();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (error) {
+      console.error('Route error:', error);
+      retryStaleChunk(error);
+    }
+  }, [error]);
 
   const handleGoHome = () => {
     navigate('/');

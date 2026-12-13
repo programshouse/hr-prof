@@ -1,3 +1,4 @@
+import { extractListRows } from '@/utils/extractListRows';
 import axiosClient from '@/services/http/axiosClient';
 
 export const mapEmployeeListRow = (emp) => {
@@ -21,8 +22,7 @@ export const sharedEmployeesApi = {
   getAllEmployees: async () => {
     const response = await axiosClient.get('/list');
 
-    const rows = response.data?.employees ?? response.data?.data?.employees ?? response.data?.data ?? [];
-    if (!Array.isArray(rows)) return [];
+    const rows = extractListRows(response.data, ['employees']);
 
     return rows.map(mapEmployeeListRow).filter(Boolean);
   },

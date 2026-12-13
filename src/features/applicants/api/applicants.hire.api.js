@@ -11,7 +11,7 @@ export async function getApplicantById(applicantId) {
   }
 
   const res = await axiosClient.get(`/applicants/${applicantId}`);
-  return res.data?.data ?? res.data;
+  return res.data?.data?.applicant ?? res.data?.applicant ?? res.data?.data ?? res.data;
 }
 
 /**

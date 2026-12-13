@@ -1,3 +1,4 @@
+import { extractListRows } from '@/utils/extractListRows';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
 import {
@@ -55,7 +56,7 @@ function SearchableSelect({
 
   const isRTL = i18n.language?.startsWith('ar');
 
-  const filteredOptions = (options || []).filter((option) =>
+  const filteredOptions = extractListRows(options, ['options']).filter(option => option != null).filter((option) =>
     getOptionLabel(option, isRTL)
       .toLowerCase()
       .includes(searchTerm.toLowerCase())
@@ -149,7 +150,7 @@ export default function ApplicantsFilters({ filters, onFiltersChange }) {
   const { data: positionsRaw = [] } = useAllPositions();
 
   const positions = useMemo(() => {
-    return (positionsRaw || []).map((p) => ({
+    return extractListRows(positionsRaw, ['positions']).map((p) => ({
       id: p.id,
       name_en: p.name_en ?? p.title_en ?? p.name ?? p.title,
       name_ar: p.name_ar ?? p.title_ar,

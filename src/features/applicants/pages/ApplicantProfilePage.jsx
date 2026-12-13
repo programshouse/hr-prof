@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Download, UserPlus } from 'lucide-react';
+import { toast } from 'sonner';
 
 import { useBreadcrumbStore } from '@/stores/useBreadcrumbStore';
 import { useApplicantDetailsQuery } from '../hooks/useApplicantDetailsQuery';
@@ -55,6 +56,9 @@ export default function ApplicantProfilePage() {
         downloadCv: false,
         employees,
       });
+    } catch (error) {
+      console.error('Applicant export failed:', error);
+      toast.error(t('applicants.profile.export.error', 'Failed to export applicant profile'));
     } finally {
       setIsExporting(false);
     }

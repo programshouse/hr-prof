@@ -1,3 +1,4 @@
+import { extractListRows } from '@/utils/extractListRows';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -34,15 +35,16 @@ export default function EmployeeCombobox({
   const preferArabic = i18n.language?.startsWith('ar');
   const [open, setOpen] = useState(false);
 
+  const employeeRows = useMemo(() => extractListRows(employees, ['employees']).filter(row => row && typeof row === 'object'), [employees]);
   const selected = useMemo(() => {
     if (!value) return null;
-    return employees.find((e) => String(e.employee_id) === String(value)) || null;
-  }, [employees, value]);
+    return employeeRows.find((e) => String(e.employee_id) === String(value)) || null;
+  }, [employeeRows, value]);
 
   const filteredEmployees = useMemo(() => {
-    const excludeSet = new Set(excludeIds.map(String));
-    return employees.filter((e) => !excludeSet.has(String(e.employee_id)));
-  }, [employees, excludeIds]);
+    const excludeSet = new Set(extractListRows(excludeIds).map(String));
+    return employeeRows.filter((e) => !excludeSet.has(String(e.employee_id)));
+  }, [employeeRows, excludeIds]);
 
   const formatEmployeeOption = (emp) =>
     formatEmployeeSelectLabel(emp, { preferArabic });

@@ -1,3 +1,4 @@
+import { extractListRows } from '@/utils/extractListRows';
 // src/features/overtime/components/OvertimeSheetFilters.jsx
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -60,9 +61,9 @@ function SearchableSelect({
   const filteredOptions = useMemo(() => {
     const q = searchTerm.toLowerCase().trim();
 
-    if (!q) return options;
+    if (!q) return extractListRows(options, ['options']).filter(option => option != null);
 
-    return options.filter((option) =>
+    return extractListRows(options, ['options']).filter(option => option != null).filter((option) =>
       getLabel(option).toLowerCase().includes(q)
     );
   }, [options, searchTerm, isRTL]);
