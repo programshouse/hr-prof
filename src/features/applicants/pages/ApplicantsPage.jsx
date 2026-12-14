@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import { extractListRows } from '@/utils/extractListRows';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -84,13 +85,9 @@ export default function ApplicantsPage() {
     const list = extractListRows(data, ['applicants']).filter(a => a && typeof a === 'object');
 
     return list.map((a) => {
-      const fullName = [a.first_name, a.middle_name, a.last_name]
-        .filter(Boolean)
-        .join(' ');
-
       return {
         ...a,
-        name: fullName || a.preferred_name || '—',
+        name: resolveEmployeeDisplayName(a) || '—',
         position: a.position_title_en || a.position || '—',
         rating: a.rate ?? 0,
         interviews_count: Number(a.interviews_count ?? 0),

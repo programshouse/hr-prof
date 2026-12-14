@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { employeesApi } from '../api/employees.api';
-import { employeeKeys } from '../api/employees.keys';
 import { toast } from 'sonner';
 
 export function useUpsertEmployee() {
@@ -11,8 +10,8 @@ export function useUpsertEmployee() {
     mutationFn: (values) => employeesApi.createEmployee(values),
 
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: employeeKeys.lists() });
-      toast.success('Employee created successfully');
+      queryClient.invalidateQueries();
+toast.success('Employee created successfully');
     },
 
     onError: (error) => {
@@ -26,11 +25,9 @@ export function useUpsertEmployee() {
     // IMPORTANT: params = { id, values }
     mutationFn: (params) => employeesApi.updateEmployee(params),
 
-    onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: employeeKeys.lists() });
-      queryClient.invalidateQueries({
-        queryKey: employeeKeys.detail(variables.id),
-      });
+    onSuccess: () => {
+      queryClient.invalidateQueries();
+
 
       toast.success('Employee updated successfully');
     },
@@ -55,8 +52,8 @@ export function useDeleteEmployee() {
     mutationFn: employeesApi.deleteEmployee,
 
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: employeeKeys.lists() });
-      toast.success('Employee deleted successfully');
+      queryClient.invalidateQueries();
+toast.success('Employee deleted successfully');
     },
 
     onError: (error) => {

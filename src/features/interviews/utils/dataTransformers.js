@@ -1,4 +1,4 @@
-import { getEmployeeNameFromParts, getEmployeePreferredName } from '@/lib/utils/employeeDisplayName';
+import { getEmployeeNameFromParts, getEmployeePreferredName, resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 export const transformInterviewData = (
   apiData,
   employees = [],
@@ -169,19 +169,7 @@ export const transformInterviewData = (
     return {
       id: interview.id,
 
-      applicant_name:
-        isArabic
-          ? interview.applicant?.full_name_ar || interview.applicant?.full_name ||
-            `${interview.applicant?.first_name || ''} ${interview.applicant?.middle_name || ''} ${
-              interview.applicant?.last_name || ''
-            }`.trim() ||
-            '—'
-          : interview.applicant?.full_name ||
-            interview.applicant?.full_name_ar ||
-            `${interview.applicant?.first_name || ''} ${interview.applicant?.middle_name || ''} ${
-              interview.applicant?.last_name || ''
-            }`.trim() ||
-            '—',
+      applicant_name: resolveEmployeeDisplayName(interview.applicant, { preferArabic: isArabic }) || '—',
 
       applicant_code: interview.applicant?.applicant_code || `APP-${interview.applicant_id}`,
       applicant_avatar: interview.applicant?.image || null,

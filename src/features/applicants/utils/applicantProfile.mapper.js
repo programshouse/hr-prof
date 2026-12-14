@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import { extractListRows } from '@/utils/extractListRows';
 // src/features/applicants/utils/applicantProfile.mapper.js
 const FALLBACK = '—';
@@ -56,7 +57,7 @@ export function mapApplicantProfile(applicant) {
   return {
     id: applicant.id,
     applicantCode: safe(applicant.applicant_code),
-    name: fullName,
+    name: resolveEmployeeDisplayName(applicant) || fullName,
     preferredName: safe(applicant.preferred_name),
     avatar: applicant.image || null,
     status: safe(applicant.status),

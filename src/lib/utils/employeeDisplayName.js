@@ -61,7 +61,7 @@ const firstMatchingName = (
 // Preferred Name is the employee's display name in either UI language.
 export function employeeNameSources(source) {
   if (!source || typeof source !== 'object') return [];
-  return [source.employee?.applicant, source.applicant, source.employee, source, source.basic, source.personal_data, source.personalData]
+  return [source.employee?.applicant, source.applicant, source.employee, source, source.basic, source.personal_data?.applicant, source.personal_data, source.personalData?.applicant, source.personalData]
     .filter(record => record && typeof record === 'object');
 }
 
@@ -73,14 +73,13 @@ export function getEmployeePreferredName(source) {
   return '';
 }
 
-/** Preferred name, then existing display name or first + last for legacy records. */
+/** Preferred name, then first + last, then existing display name. */
 export function getEmployeeNameFromParts(source, { preferArabic = false } = {}) {
   if (!source || typeof source !== 'object') return '';
   const preferred = getEmployeePreferredName(source);
   if (preferred) return preferred;
   const candidates = employeeNameSources(source);
   const display = normalizeNameValue(source.employee?.display_name) || normalizeNameValue(source.display_name) || normalizeNameValue(source.displayName) || normalizeNameValue(source.applicant?.display_name);
-  if (display) return display;
   const suffixes = preferArabic ? ['_ar', ''] : ['', '_ar'];
   for (const suffix of suffixes) {
     for (const record of candidates) {
@@ -89,7 +88,7 @@ export function getEmployeeNameFromParts(source, { preferArabic = false } = {}) 
       if (first && last) return `${first} ${last}`;
     }
   }
-  return '';
+  return display;
 }
 
 export function resolveEmployeeDisplayName(source, { preferArabic = false } = {}) {

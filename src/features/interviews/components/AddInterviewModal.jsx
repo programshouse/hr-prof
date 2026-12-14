@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 // src/features/interviews/components/AddInterviewModal.jsx
 import { useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
@@ -137,16 +138,7 @@ function normalizeApplicants(raw, isArabic) {
 
       const applicantCode = a?.applicant_code || '';
 
-      const englishName =
-        `${a?.first_name || ''} ${a?.middle_name || ''} ${a?.last_name || ''}`.trim() ||
-        a?.preferred_name ||
-        a?.name;
-
-      const arabicName = a?.full_name_ar || a?.name_ar;
-
-      const applicantName = isArabic
-        ? arabicName || englishName || 'Unknown Applicant'
-        : englishName || arabicName || 'Unknown Applicant';
+      const applicantName = resolveEmployeeDisplayName(a, { preferArabic: isArabic }) || 'Unknown Applicant';
 
       const label = applicantCode ? `${applicantCode} - ${applicantName}` : applicantName;
 

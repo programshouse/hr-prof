@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 // src/features/applicants/components/ApplicantsTable.jsx
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -133,14 +134,7 @@ export default function ApplicantsTable({
             rows.map((r) => {
               const firstName = r.first_name ?? '';
               const lastName = r.last_name ?? '';
-              const middleName = r.middle_name ?? '';
-              const preferredName = r.preferred_name ?? '';
-
-              const fullName =
-                r.full_name ||
-                [firstName, middleName, lastName].filter(Boolean).join(' ') ||
-                r.name ||
-                '—';
+              const fullName = resolveEmployeeDisplayName(r) || '—';
               const position =
                 r.position_applied_for?.name_en ||
                 r.position_applied_for?.name_ar ||

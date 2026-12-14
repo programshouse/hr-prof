@@ -43,16 +43,16 @@ function getDirectory(config) {
   const scope = `${config.baseURL}|${token}|${i18n.language}`;
   if (employeeNameDirectory?.scope === scope && employeeNameDirectory.expires > Date.now()) return employeeNameDirectory;
   const directory = {
-    scope, expires: Date.now() + 5 * 60 * 1000, records: new Map(), pending: new Map(),
+    scope, expires: Date.now() + 60 * 1000, records: new Map(), pending: new Map(),
     listPromise: null, bulkPromise: null, queue: [], active: 0,
     options: { baseURL: config.baseURL, headers: { Authorization: `Bearer ${token}`, 'Accept-Language': i18n.language }, timeout: 8000 },
   };
   employeeNameDirectory = directory;
   return directory;
 }
-function remember(directory, row, fallbackId) {
+function remember(directory, row, fallbackId, verified = false) {
   const parts = employeeParts(row);
-  if (!parts?.complete) return;
+  if (!parts?.complete && !(verified && parts?.short)) return;
   const id = fallbackId ?? row.employee_id ?? row.employeeId ?? row.id;
   const code = row.employee_code ?? row.employeeCode ?? row.code ?? row.employee?.code;
   // Cache only the name fields and identifiers, not salary or personal records.
@@ -69,7 +69,8 @@ function remember(directory, row, fallbackId) {
 function known(directory, ref) {
   const record = ref.id ? directory.records.get(ref.id) : undefined;
   if (record && (ref.code == null || record.code == null || String(ref.code) === String(record.code))) return record;
-  return !record && ref.code != null ? directory.records.get(`code:${ref.code}`) : undefined;
+  const byCode = ref.code != null ? directory.records.get(`code:${ref.code}`) : undefined;
+  return !record && byCode && (!ref.id || String(byCode.id) === ref.id) ? byCode : undefined;
 }
 function loadList(directory) {
   if (!directory.listPromise) directory.listPromise = axios.get('/list', directory.options).then(({ data }) => {
@@ -110,13 +111,23 @@ function enqueueProfile(directory, id) {
   const promise = new Promise(resolve => {
     directory.queue.push(async () => {
       try {
-        const { data } = await axios.get(`/personal-data/${id}`, directory.options);
-        const envelope = data?.data ?? data;
-        const profile = envelope?.employee ?? envelope;
-        // /personal-data is keyed by employee ID; don't confuse applicant ID with it.
-        const row = profile && typeof profile === 'object' ? { ...profile, employee_id: id, applicant: profile.applicant ?? envelope?.applicant } : null;
-        if (row) remember(directory, row, id);
-      } catch { /* inaccessible/deleted employee: retain the API's original name */ }
+        let fallback = null;
+        for (const endpoint of [`/personal-data/${id}`, `/employees/${id}`]) {
+          try {
+            const { data } = await axios.get(endpoint, directory.options);
+            const envelope = data?.data?.data ?? data?.data ?? data;
+            const profile = envelope?.employee ?? envelope;
+            if (!profile || typeof profile !== 'object' || Array.isArray(profile)) continue;
+            const actualId = profile.employee_id ?? profile.employeeId ?? (envelope?.employee ? profile.id : undefined);
+            if (actualId != null && String(actualId) !== String(id)) continue;
+            const row = { ...envelope, ...profile, employee_id: id, applicant: profile.applicant ?? envelope?.applicant };
+            const parts = employeeParts(row);
+            if (parts?.preferred) { remember(directory, row, id); return; }
+            if (parts?.short && (!fallback || (parts.first && parts.last))) fallback = row;
+          } catch { /* Try the other authorized endpoint. */ }
+        }
+        if (fallback) remember(directory, fallback, id, true);
+      } catch { /* retain the original name if lookup fails */ }
       finally { resolve(); }
     });
     drainProfiles(directory);
@@ -161,7 +172,7 @@ axiosClient.interceptors.response.use(
   async (response) => {
     const path = String(response.config?.url || '');
     const method = String(response.config?.method || 'get').toLowerCase();
-    if (method !== 'get' && /(?:^|\/)(?:employees|personal-data|applicants)(?:\/|$)/.test(path)) employeeNameDirectory = null;
+    if (method !== 'get' && /(?:^|\/)(?:employees|personal-data|applicants|applicant)(?:\/|$)/.test(path)) employeeNameDirectory = null;
     if (method !== 'get' || !response.data || typeof response.data !== 'object' || (typeof Blob !== 'undefined' && response.data instanceof Blob) || response.data instanceof ArrayBuffer) return response;
     let directory = new Map();
     try { directory = await resolveDirectory(response.config, response.data, path); } catch { /* original response remains usable */ }

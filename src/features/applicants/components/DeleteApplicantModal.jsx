@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 // src/features/applicants/components/DeleteApplicantModal.jsx
 import {
   Dialog,
@@ -28,7 +29,7 @@ function getFullName(applicant) {
     .map((x) => String(x).trim())
     .filter(Boolean);
 
-  return parts.join(' ') || applicant.preferred_name || '—';
+  return resolveEmployeeDisplayName(applicant) || parts.join(' ') || '—';
 }
 
 export default function DeleteApplicantModal({ open, onOpenChange, applicant, onSuccess }) {

@@ -2,7 +2,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { employeesApi } from '../api/employees.api';
-import { employeeKeys } from '../api/employees.keys';
 
 export function useUpdatePersonalData() {
   const queryClient = useQueryClient();
@@ -11,10 +10,10 @@ export function useUpdatePersonalData() {
     mutationFn: ({ id, values, clearTaskManagers = false, clearContractAllowances = false }) =>
       employeesApi.updatePersonalData({ id, values, clearTaskManagers, clearContractAllowances }),
 
-    onSuccess: (_data, variables) => {
+    onSuccess: () => {
       // refresh anything that depends on employee list/details
-      queryClient.invalidateQueries({ queryKey: employeeKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: employeeKeys.detail(variables.id) });
+      queryClient.invalidateQueries();
+
 
       toast.success('Employee updated successfully');
     },

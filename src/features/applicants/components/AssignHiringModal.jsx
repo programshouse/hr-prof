@@ -1,3 +1,4 @@
+import { resolveEmployeeDisplayName } from '@/lib/utils/employeeDisplayName';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -110,9 +111,7 @@ export default function AssignHiringModal({
   const fullName = useMemo(() => {
     const source = detailsData || applicant || {};
     return (
-      source.full_name ||
-      [source.first_name, source.middle_name, source.last_name].filter(Boolean).join(' ') ||
-      source.name ||
+      resolveEmployeeDisplayName(source) ||
       '—'
     );
   }, [detailsData, applicant]);

@@ -28,6 +28,7 @@ for (const response of [null,undefined,{},false,'not a list',{meta:{links:rows}}
 const cycle={}; cycle.data=cycle; assert.deepEqual(extractListRows(cycle),[]);
 const raw={id:9,applicant_code:'A9',first_name:'Test',last_name:'Applicant',skills:{data:[null,{name:'Microsoft Word',level:'good'}]},languages:{data:[{language:'English',level:'good'}]},educations:{data:[{degree:'BSc',institution:'University'}]},experiences:{data:[{job_title:'Developer'}]},courses:{data:[{name:'Course'}]}};
 const mapped=mapApplicantProfile(raw); assert.equal(mapped.qualifications.skills.length,1); assert.equal(mapped.qualifications.languages.length,1);
+const preferredRaw={...raw,preferred_name:'Preferred Test'}; const preferredMapped=mapApplicantProfile(preferredRaw); assert.equal(preferredMapped.name,'Preferred Test'); assert.equal(preferredMapped.basic.fullName,'Test Applicant'); assert.equal(buildApplicantFormData(preferredMapped,preferredRaw).name,'Test Applicant');
 const form=buildApplicantFormData(mapped,raw); assert.equal(form.name,'Test Applicant'); assert.equal(form.education[0][0],'BSc'); assert.equal(form.courses[0][0],'Course'); assert.equal(form.experience[0][1],'Developer'); assert.equal(form.office[0][1],true);
 const blank=buildApplicantFormData(mapApplicantProfile({id:1,skills:{bad:true}}),{id:1,skills:{bad:true},languages:null}); assert.deepEqual(blank.education,[]);
 const opts={applicant:mapped,rawData:raw,t:(_key,text)=>text,i18n:{language:'en'},employees:{data:{employees:rows}}};

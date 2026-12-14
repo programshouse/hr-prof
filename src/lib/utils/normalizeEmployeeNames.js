@@ -1,4 +1,4 @@
-import { getEmployeePreferredName, employeeNameSources, resolveEmployeeDisplayName } from './employeeDisplayName.js';
+import { getEmployeePreferredName, employeeNameSources, resolveEmployeeDisplayName, getEmployeeNameFromParts } from './employeeDisplayName.js';
 
 const isObject = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const has = (v, k) => Object.prototype.hasOwnProperty.call(v, k);
@@ -13,14 +13,13 @@ const explicitId = v => v.employee_id ?? v.employeeId ?? v.employee?.employee_id
 const code = v => v.employee_code ?? v.employeeCode ?? v.employee?.code ?? v.code;
 const isEmployeeShape = v => (has(v, 'applicant_id') && !has(v, 'interviewer_id') && !has(v, 'interview_date') && !has(v, 'task_title') && !has(v, 'task_name')) || (isObject(v.applicant) && (has(v, 'code') || has(v, 'position_id'))) || (hasName(v) && code(v) != null && (has(v, 'insurance_percentage') || has(v, 'base_salary') || has(v, 'position_id') || has(v, 'shift_id')));
 
-// Missing preferred_name is not the same as an explicitly empty value.
-// Name-only APIs must look up the actual preferred name, even if first/last are present.
+// Null/blank values in list or summary responses are not authoritative.
+// Only a non-empty preferred name can skip a profile lookup.
 export function employeeParts(value) {
   if (!isObject(value)) return null;
   const sources = employeeNameSources(value);
   const preferred = getEmployeePreferredName(value);
-  const complete = Boolean(preferred) || sources.some(item =>
-    ['preferred_name', 'preferredName', 'employee_preferred_name', 'employeePreferredName'].some(key => has(item, key) && (item[key] === null || typeof item[key] === 'string')));
+  const complete = Boolean(preferred);
   const short = preferred || resolveEmployeeDisplayName(value);
   const result = { preferred, short, complete };
   for (const item of sources) {
@@ -104,11 +103,11 @@ export function normalizeEmployeeNames(payload, { path = '', directory = new Map
     const direct = employeeParts(value);
     const byId = identity.id ? directory.get(identity.id) : undefined;
     const byCode = identity.code != null ? directory.get(`code:${identity.code}`) : undefined;
-    const known = byId && (identity.code == null || code(byId) == null || String(identity.code) === String(code(byId))) ? byId : (!identity.id || !byId ? byCode : undefined);
+    const known = byId && (identity.code == null || code(byId) == null || String(identity.code) === String(code(byId))) ? byId : ((!identity.id || (!byId && String(byCode?.id ?? byCode?.employee_id) === identity.id)) ? byCode : undefined);
     const matchesCode = identity.code == null || !known || code(known) == null || String(identity.code) === String(code(known));
     const resolved = matchesCode ? employeeParts(known) : null;
     const preferred = direct?.preferred || resolved?.preferred || '';
-    const short = preferred || direct?.short || resolved?.short || '';
+    const short = preferred || getEmployeeNameFromParts(value) || getEmployeeNameFromParts(known) || direct?.short || resolved?.short || '';
     if (preferred && !getEmployeePreferredName(out)) out.preferred_name = preferred;
     if (!short) return out;
     // Keep actual name parts and legal full_name_ar intact for editing.
@@ -117,7 +116,7 @@ export function normalizeEmployeeNames(payload, { path = '', directory = new Map
       // Supply missing name parts from the verified employee record so direct
       // field consumers use the same name as display aliases. Never overwrite
       // existing actual name fields.
-      if (resolved?.complete && !direct?.complete) {
+      if (resolved && !direct?.complete) {
         const fill = record => {
           const suffix = resolved.suffix || '';
           const fields = { preferred_name: resolved.preferred || null, [`first_name${suffix}`]: resolved.first, [`middle_name${suffix}`]: resolved.middle, [`last_name${suffix}`]: resolved.last };
@@ -128,8 +127,9 @@ export function normalizeEmployeeNames(payload, { path = '', directory = new Map
       }
       out.display_name = short;
       out.name = short;
+      if (typeof value.full_name === 'string' && value.full_name !== short && !has(value, 'legal_full_name')) out.legal_full_name = value.full_name;
       out.full_name = short;
-      if (isObject(out.applicant)) out.applicant = { ...out.applicant, ...(preferred && !getEmployeePreferredName(out.applicant) ? { preferred_name: preferred } : {}), display_name: short, name: short, full_name: short };
+      if (isObject(out.applicant)) out.applicant = { ...out.applicant, ...(typeof value.applicant?.full_name === 'string' && value.applicant.full_name !== short ? { legal_full_name: value.applicant.legal_full_name ?? value.applicant.full_name } : {}), ...(preferred && !getEmployeePreferredName(out.applicant) ? { preferred_name: preferred } : {}), display_name: short, name: short, full_name: short };
     }
     if (typeof value.employee === 'string' && validId(value.employee_id ?? value.employeeId)) out.employee = short;
     if (employeeRecord && typeof value.applicant === 'string') out.applicant = short;
