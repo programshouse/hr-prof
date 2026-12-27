@@ -11,7 +11,7 @@
 // profile, so their name is shown as static text and their id is injected
 // into the payload by the config's toPayload().
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
@@ -41,7 +41,7 @@ import { Form, FormField } from '@/components/forms/Form';
 import { useAllEmployees } from '@/shared/hooks/useAllEmployees';
 import { useAllBranches } from '@/shared/hooks/useAllBranches';
 
-import { getRequestTypeConfig } from './requestTypes.config';
+import { getRequestTypeConfig, toIsoDate, toHHmm } from './requestTypes.config';
 import { useAuthStore } from '@/services/auth/auth.store';
 
 export default function RequestFormDialog({
@@ -54,6 +54,7 @@ export default function RequestFormDialog({
   employeeName,
   onSubmit,
   isSubmitting = false,
+  managerTeamMembers, // provided only by the authenticated manager Team > Requests screen
 }) {
   const { t, i18n } = useTranslation();
 
@@ -71,6 +72,12 @@ export default function RequestFormDialog({
   );
 
   const fileRef = useRef(null);
+  const isManager = useAuthStore((state) => state.isManager);
+  const teamCreate = isEmployeePortal && isManager && !isEdit &&
+    Array.isArray(managerTeamMembers) && ['leaves', 'days-off'].includes(requestType);
+  const [teamEmployeeId, setTeamEmployeeId] = useState('');
+  const [employeeError, setEmployeeError] = useState('');
+  const selectedEmployeeId = teamCreate ? teamEmployeeId : employeeId;
 
   // Only fetch the supporting lists the visible fields actually need.
   const needsEmployees = Boolean(
@@ -81,7 +88,7 @@ export default function RequestFormDialog({
   );
 
   const { data: employees = [], isLoading: loadingEmployees } = useAllEmployees(
-    open && needsEmployees
+    open && needsEmployees && !teamCreate
   );
   const { data: branches = [], isLoading: loadingBranches } = useAllBranches({
     enabled: open && needsBranches,
@@ -104,6 +111,8 @@ export default function RequestFormDialog({
     if (!open) return;
 
     form.reset(defaultValues);
+    setTeamEmployeeId('');
+    setEmployeeError('');
 
     if (fileRef.current) {
       fileRef.current.value = '';
@@ -135,10 +144,41 @@ export default function RequestFormDialog({
         ? { ...values, status: 'pending' }
         : values;
 
-    onSubmit({ values: submitted, payload: config.toPayload(submitted, employeeId) });
+    if (teamCreate) {
+      if (!managerTeamMembers.some((member) => String(member.employee_id) === String(teamEmployeeId))) {
+        setEmployeeError(isArabic ? 'اختاري موظفًا من الفريق' : 'Select a team member');
+        return;
+      }
+      if (submitted.has_replacement === '1' &&
+          (!managerTeamMembers.some((member) => String(member.employee_id) === String(submitted.replaced_employee_id)) ||
+            String(submitted.replaced_employee_id) === String(teamEmployeeId))) {
+        form.setError('replaced_employee_id', { message: isArabic ? 'اختاري موظفًا بديلًا من الفريق' : 'Choose another team member as replacement' });
+        return;
+      }
+      if ((requestType === 'leaves' && toHHmm(submitted.to) <= toHHmm(submitted.from)) ||
+          (requestType === 'days-off' && toIsoDate(submitted.to) < toIsoDate(submitted.from))) {
+        form.setError('to', { message: isArabic ? 'تاريخ أو وقت النهاية غير صحيح' : 'End must be after start' });
+        return;
+      }
+    }
+    onSubmit({ values: submitted, payload: config.toPayload(submitted, selectedEmployeeId) });
   };
 
-  const visibleFields = config.fields.filter((field) => {
+  const fields = teamCreate ? [
+    ...config.fields,
+    {
+      name: 'manager_status',
+      labelKey: 'requests.form.managerStatus',
+      labelFallback: isArabic ? 'حالة المدير' : 'Manager Status',
+      type: 'select',
+      options: ['pending', 'approved', 'rejected'].map((value) => ({
+        value,
+        labelKey: `requests.status.${value}`,
+        labelFallback: value,
+      })),
+    },
+  ] : config.fields;
+  const visibleFields = fields.filter((field) => {
     // Employees never control request status. HR still sees the status field
     // while editing, exactly as before.
     if (field.name === 'status' && (isEmployeePortal || !isEdit)) return false;
@@ -250,9 +290,9 @@ export default function RequestFormDialog({
             dir={dir}
             value={rhfField.value}
             onChange={rhfField.onChange}
-            employees={employees}
-            loading={loadingEmployees}
-            excludeIds={[String(employeeId)]}
+            employees={teamCreate ? managerTeamMembers : employees}
+            loading={!teamCreate && loadingEmployees}
+            excludeIds={[String(selectedEmployeeId)]}
             placeholder={translate('requests.form.selectEmployee', 'Select employee')}
             searchPlaceholder={translate(
               'requests.form.searchEmployee',
@@ -304,9 +344,26 @@ export default function RequestFormDialog({
               {translate('requests.form.employee', 'Employee')}
             </span>
 
-            <div className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900">
-              {employeeName || `#${employeeId}`}
-            </div>
+            {teamCreate ? (
+              <>
+                <EmployeeCombobox
+                  value={teamEmployeeId}
+                  onChange={(id) => {
+                    setTeamEmployeeId(id);
+                    setEmployeeError('');
+                    form.setValue('replaced_employee_id', '');
+                  }}
+                  employees={managerTeamMembers}
+                  disabled={isSubmitting}
+                  placeholder={isArabic ? 'اختاري موظفًا من الفريق' : 'Select team member'}
+                />
+                {employeeError && <p role="alert" className="text-sm text-red-600">{employeeError}</p>}
+              </>
+            ) : (
+              <div className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900">
+                {employeeName || `#${employeeId}`}
+              </div>
+            )}
           </div>
 
           {/* Employee create/update and HR create are fixed to pending. */}

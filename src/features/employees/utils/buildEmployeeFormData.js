@@ -1,3 +1,5 @@
+import { normalizeStructureIds, STRUCTURE_ASSIGNMENT_FIELDS } from './structureAssignments.js';
+
 const normalizeWeeklyWorkDaysUIToArray = (weeklyWorkDaysObj) => {
   const out = [];
   if (!weeklyWorkDaysObj || typeof weeklyWorkDaysObj !== 'object') return out;
@@ -130,6 +132,12 @@ export function buildEmployeeFormData(values) {
     processedValues?.employee?.part_time_type === '';
 
   const buildFormData = (data, parentKey) => {
+    // Send explicit clears as JSON null; ordinary FormData skips null/empty arrays.
+    if (STRUCTURE_ASSIGNMENT_FIELDS.some((field) => parentKey === `employee[${field}]`)) {
+      const ids = normalizeStructureIds(data);
+      if (ids !== undefined) formData.append(parentKey, JSON.stringify(ids));
+      return;
+    }
     if (isFileList(data)) {
       if (parentKey && parentKey.includes('contract_file')) return;
       if (data.length === 0) return;

@@ -152,6 +152,10 @@ const ExternalMissionsPage = lazy(
   () => import('@/features/external-missions/pages/ExternalMissionsPage')
 );
 
+const PortalMissionsPage = lazy(
+  () => import('@/features/external-missions/pages/PortalMissionsPage')
+);
+
 const AssetsPage = lazy(() => import('@/features/assets/pages/AssetsPage'));
 const AssetsEmployeesPage = lazy(() => import('@/features/assets/pages/AssetsEmployeesPage'));
 
@@ -354,6 +358,7 @@ export const router = createBrowserRouter([
               { path: '/meetings-sheet', element: <MeetingsSheetPage /> },
 
               { path: '/external-missions', element: <ExternalMissionsPage /> },
+              { path: '/my-missions', element: <PortalMissionsPage /> },
 
               { path: '/internships', element: <InternshipsListPage /> },
               { path: '/internships/:id', element: <InternshipToEmployeeRedirect /> },

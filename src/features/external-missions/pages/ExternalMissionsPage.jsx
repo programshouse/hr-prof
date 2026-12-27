@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import {
   ClipboardList,
   CalendarPlus,
@@ -8,6 +8,7 @@ import {
 import { Card, CardContent } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import { format } from 'date-fns';
 import ExternalMissionsFilters from '../components/ExternalMissionsFilters';
 import ExternalMissionsTable from '../components/ExternalMissionsTable';
 import AddEditMissionModal from '../components/AddEditMissionModal';
@@ -52,6 +53,7 @@ export default function ExternalMissionsPage() {
 
   // Data states
   const [missions, setMissions] = useState([]);
+  const [totalPages, setTotalPages] = useState(1);
   const [statistics, setStatistics] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -63,34 +65,45 @@ export default function ExternalMissionsPage() {
   const [selectedMission, setSelectedMission] = useState(null);
   const [isEditMode, setIsEditMode] = useState(false);
 
+  const requestSequence = useRef(0);
+
   // Fetch missions data
   const fetchMissions = useCallback(async () => {
+    const requestId = ++requestSequence.current;
     setIsLoading(true);
     setError(null);
     try {
       const params = {
         keyword: filters.search || undefined,
+        status: filters.status !== 'all' ? filters.status : undefined,
+        page,
+        limit: itemsPerPage,
         department_id: filters.department !== 'all' ? filters.department : undefined,
         shift_id: filters.shift !== 'all' ? filters.shift : undefined,
         position_id: filters.position !== 'all' ? filters.position : undefined,
         branch_id: filters.branch !== 'all' ? filters.branch : undefined,
-        from: filters.from,
-        to: filters.to,
+        from: filters.from instanceof Date ? format(filters.from, 'yyyy-MM-dd') : filters.from,
+        to: filters.to instanceof Date ? format(filters.to, 'yyyy-MM-dd') : filters.to,
       };
       
       // Remove undefined values
       Object.keys(params).forEach(key => params[key] === undefined && delete params[key]);
       
       const response = await getMissions(params);
+      if (requestId !== requestSequence.current) return;
       setMissions(response.data || []);
+      const lastPage = Math.max(1, Number(response.pagination?.last_page) || 1);
+      setTotalPages(lastPage);
+      if (page > lastPage) setPage(lastPage);
     } catch (err) {
+      if (requestId !== requestSequence.current) return;
       setError(err.message || t('externalMissions.toasts.fetchMissionsFailed'));
       toast.error(t('externalMissions.toasts.fetchMissionsFailed'));
       console.error('Error fetching missions:', err);
     } finally {
-      setIsLoading(false);
+      if (requestId === requestSequence.current) setIsLoading(false);
     }
-  }, [filters, t]);
+  }, [filters, page, itemsPerPage, t]);
 
   // Fetch statistics
   const fetchStatistics = async () => {
@@ -112,33 +125,6 @@ export default function ExternalMissionsPage() {
     fetchStatistics();
   }, []);
 
-  const filteredMissions = useMemo(() => {
-    return missions.filter((m) => {
-      const q = String(filters.search || '').toLowerCase().trim();
-
-      const matchesSearch =
-        !q ||
-        String(m.id || '').toLowerCase().includes(q) ||
-        String(m.destination || '').toLowerCase().includes(q) ||
-        String(m.purpose || '').toLowerCase().includes(q) ||
-        (m.employees && m.employees.some(emp => 
-          String(emp.name || '').toLowerCase().includes(q)
-        ));
-
-      const matchesStatus =
-        !filters.status || filters.status === 'all' || m.status === filters.status;
-
-      return matchesSearch && matchesStatus;
-    });
-  }, [missions, filters]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredMissions.length / itemsPerPage));
-
-  const paginatedMissions = useMemo(() => {
-    const start = (page - 1) * itemsPerPage;
-    return filteredMissions.slice(start, start + itemsPerPage);
-  }, [filteredMissions, page]);
-
   const stats = useMemo(() => {
     if (statistics) {
       return {
@@ -153,7 +139,7 @@ export default function ExternalMissionsPage() {
     return {
       total: missions.length,
       upcoming: missions.filter((m) => m.status === 'upcoming').length,
-      completed: missions.filter((m) => m.status === 'completed').length,
+      completed: missions.filter((m) => ['finished', 'completed'].includes(m.status)).length,
       ongoing: missions.filter((m) => m.status === 'ongoing').length,
     };
   }, [statistics, missions]);
@@ -210,7 +196,6 @@ export default function ExternalMissionsPage() {
         toast.success(t('externalMissions.toasts.deleteSuccess'));
       } catch (err) {
         console.error('Error deleting mission:', err);
-        setError(err.message || t('externalMissions.toasts.deleteFailed'));
         toast.error(t('externalMissions.toasts.deleteFailed'));
       }
     }
@@ -238,7 +223,6 @@ export default function ExternalMissionsPage() {
       setIsEditMode(false);
     } catch (err) {
       console.error('Error saving mission:', err);
-      setError(err.message || t('externalMissions.toasts.saveFailed'));
       toast.error(t('externalMissions.toasts.saveFailed'));
     }
   };
@@ -279,7 +263,10 @@ export default function ExternalMissionsPage() {
         />
 
         <ExternalMissionsTable
-          missions={paginatedMissions}
+          missions={missions}
+          currentPage={page}
+          totalPages={totalPages}
+          onPageChange={setPage}
           isLoading={isLoading}
           error={error}
           onView={handleViewMission}

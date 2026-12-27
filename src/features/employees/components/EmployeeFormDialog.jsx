@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 
 import { mapContractAllowances, normalizeContractAllowances } from '../utils/contractAllowances';
 import { normalizeTrack } from '../utils/employeeTracks';
+import { normalizeStructureIds, STRUCTURE_ASSIGNMENT_FIELDS } from '../utils/structureAssignments';
 import { employeeSchema } from '../schemas/employee.schema';
 import { useUpsertEmployee } from '../hooks/useUpsertEmployee';
 import { useUpdatePersonalData } from '../hooks/useUpdatePersonalData';
@@ -85,6 +86,8 @@ const STEP_FIELD_MAP = {
     'employee.department_id',
     'employee.branch_id',
     'employee.task_manager',
+    'employee.structure_team_leader_ids',
+    'employee.structure_supervisor_ids',
     'employee.leave_renewal_type',
     // 'employee.manager_id',
     'employee.has_fingerprint',
@@ -171,6 +174,8 @@ const DEFAULT_VALUES = {
     department_id: '',
     branch_id: [],
     task_manager: [],
+    structure_team_leader_ids: null,
+    structure_supervisor_ids: null,
     leave_renewal_type: 'policy',
     manager_id: '',
     position_id: '',
@@ -438,6 +443,8 @@ function mapPersonalDataApiToForm(apiData) {
       department_id: apiEmployee.department_id ?? '',
       branch_id: branchIds,
       task_manager: normalizeTaskManagerIds(apiEmployee.task_manager),
+      structure_team_leader_ids: normalizeStructureIds(apiEmployee.structure_team_leader_ids),
+      structure_supervisor_ids: normalizeStructureIds(apiEmployee.structure_supervisor_ids),
       leave_renewal_type: apiEmployee.leave_renewal_type === 'calendar_year' ? 'calendar_year' : 'policy',
       manager_id: apiEmployee.manager_id ?? '',
       position_id:
@@ -584,6 +591,9 @@ function buildPayload(values) {
   }
 
   emp.task_manager = normalizeTaskManagerIds(emp.task_manager);
+  for (const field of STRUCTURE_ASSIGNMENT_FIELDS) {
+    emp[field] = normalizeStructureIds(emp[field]);
+  }
 
   const employmentType = String(emp.employment_type || '').toLowerCase();
   const employmentTypeId = Number(emp.employment_type_id);
@@ -769,6 +779,8 @@ const getStepFields = (stepConfig, getValues, setValue) => {
       'employee.department_id',
       'employee.branch_id',
       'employee.task_manager',
+      'employee.structure_team_leader_ids',
+      'employee.structure_supervisor_ids',
     'employee.leave_renewal_type',
       // 'employee.manager_id',
       'employee.has_fingerprint',
@@ -1014,6 +1026,8 @@ export default function EmployeeFormDialog({
               ? [Number(formValues.employee.branch_id)].filter(Number.isFinite)
               : [],
           task_manager: normalizeTaskManagerIds(formValues?.employee?.task_manager),
+          structure_team_leader_ids: normalizeStructureIds(formValues?.employee?.structure_team_leader_ids),
+          structure_supervisor_ids: normalizeStructureIds(formValues?.employee?.structure_supervisor_ids),
           leave_renewal_type: formValues?.employee?.leave_renewal_type === 'calendar_year' ? 'calendar_year' : 'policy',
           manager_id:
             formValues?.employee?.manager_id === '' || formValues?.employee?.manager_id == null
@@ -1056,6 +1070,8 @@ export default function EmployeeFormDialog({
   const saveEmployee = async (values, { closeAfterSave = true } = {}) => {
     for (const [field, stepId] of [
       ['employee.national_id_expiry_date', 'personal'],
+      ['employee.structure_team_leader_ids', 'employment'],
+      ['employee.structure_supervisor_ids', 'employment'],
       ['employee.contract_allowances', 'salary'],
       ['employee.insurance_start_date', 'salary'],
     ]) {

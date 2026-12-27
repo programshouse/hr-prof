@@ -545,6 +545,7 @@ export default function EmployeeDetailsPage() {
         <EmployeeSalary
           employeeId={id}
           salaryData={salaryData}
+          profile={profile}
           isLoading={isLoading}
         />
       )}

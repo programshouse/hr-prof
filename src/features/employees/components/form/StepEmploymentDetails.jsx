@@ -3,6 +3,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import StepSection from './StepSection';
 import { EMPLOYEE_TRACKS } from '../../utils/employeeTracks';
+import { normalizeStructureIds } from '../../utils/structureAssignments';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -114,6 +115,47 @@ function normalizeWeeklyDaysShape(value) {
   return {};
 }
 
+function StructureAssignmentField({ field, labelKey, placeholderKey, employees, loading, watch, setValue, error }) {
+  const { t } = useTranslation();
+  const fieldName = `employee.${field}`;
+  const value = (normalizeStructureIds(watch(fieldName)) ?? []).map(String);
+  const employeeId = watch('employee.id');
+
+  // Keep previously assigned IDs visible/removable even if the list no longer contains them.
+  const options = [...employees];
+  const knownIds = new Set(options.map((employee) => String(employee.employee_id ?? employee.id)));
+  for (const id of value) {
+    if (!knownIds.has(id)) options.push({ id, employee_id: id, code: '', name: `#${id}` });
+  }
+
+  const message = error?.message || Object.values(error ?? {}).find((item) => item?.message)?.message;
+
+  return (
+    <div className="space-y-1.5" role="group" aria-label={t(labelKey)}>
+      <Label>{t(labelKey)}</Label>
+      <EmployeeMultiSelectCombobox
+        value={value}
+        employees={options}
+        loading={loading}
+        excludeIds={employeeId != null ? [employeeId] : []}
+        placeholder={t(placeholderKey)}
+        searchPlaceholder={t('employees.form.searchEmployees')}
+        emptyMessage={t('employees.form.noEmployeesFound')}
+        selectedLabel={t('employees.form.selectedEmployees')}
+        clearAllLabel={t('employees.form.clearAll')}
+        formatSelectedLabel={(count) => t('employees.form.selectedEmployeesCount', { count })}
+        onChange={(ids) =>
+          setValue(fieldName, normalizeStructureIds(ids), {
+            shouldDirty: true,
+            shouldValidate: true,
+          })
+        }
+      />
+      {message && <p className="mt-1 text-xs text-red-500">{message}</p>}
+    </div>
+  );
+}
+
 export default function StepEmploymentDetails({ register, setValue, watch, errors }) {
   const { t } = useTranslation();
   const hasManuallySetWorkingMode = React.useRef(false);
@@ -126,7 +168,7 @@ export default function StepEmploymentDetails({ register, setValue, watch, error
 
   const { data: departments } = useAllDepartments();
   const { data: branches } = useAllBranches();
-  const { data: employees = [] } = useAllEmployees();
+  const { data: employees = [], isLoading: employeesLoading } = useAllEmployees();
   const { data: managers } = useManagers();
   const { data: shifts } = useAllShifts();
   const taskManagerValue = watch('employee.task_manager');
@@ -136,6 +178,8 @@ export default function StepEmploymentDetails({ register, setValue, watch, error
 
   React.useEffect(() => {
     register('employee.task_manager');
+    register('employee.structure_team_leader_ids');
+    register('employee.structure_supervisor_ids');
     register('employee.leave_renewal_type');
   }, [register]);
 
@@ -873,7 +917,29 @@ export default function StepEmploymentDetails({ register, setValue, watch, error
           )} */}
         </div>
 
-        {/* Permission To Add Tasks */}
+        {/* Administrative hierarchy: Manager → Team Leader → Supervisor */}
+        <StructureAssignmentField
+          field="structure_team_leader_ids"
+          labelKey="employees.form.structureTeamLeader"
+          placeholderKey="employees.form.selectStructureTeamLeaders"
+          employees={employees}
+          loading={employeesLoading}
+          watch={watch}
+          setValue={setValue}
+          error={employeeErrors.structure_team_leader_ids}
+        />
+        <StructureAssignmentField
+          field="structure_supervisor_ids"
+          labelKey="employees.form.structureSupervisor"
+          placeholderKey="employees.form.selectStructureSupervisors"
+          employees={employees}
+          loading={employeesLoading}
+          watch={watch}
+          setValue={setValue}
+          error={employeeErrors.structure_supervisor_ids}
+        />
+
+        {/* Task Manager (existing task permissions) */}
         <div className="space-y-1.5">
           <Label htmlFor="employee_task_manager">{t('employees.form.permissionToAddTasks')}</Label>
           <EmployeeMultiSelectCombobox
@@ -907,7 +973,7 @@ export default function StepEmploymentDetails({ register, setValue, watch, error
               className="text-xs text-red-600 hover:underline"
               onClick={() => setValue('employee.task_manager', [], { shouldDirty: true, shouldValidate: true })}
             >
-              {t('employees.form.clearSupervisors')}
+              {t('employees.form.clearTaskManagers')}
             </button>
           )}
         </div>

@@ -103,6 +103,16 @@ export const salariesApi = {
     return result;
   },
 
+  // Employee portal: identity comes from the authenticated Bearer token.
+  getPortalPayrollSheet: async (year, month, signal) => {
+    const response = await axiosClient.get('/portal/salary/payroll-sheet', {
+      params: { year, month },
+      headers: { Accept: 'application/json' },
+      signal,
+    });
+    return response.data;
+  },
+
   getEmployeePayrollSheet: async (employeeId, year, month) => {
     const params = new URLSearchParams();
 

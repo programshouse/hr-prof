@@ -57,6 +57,7 @@ const PATH_SEGMENT_OVERRIDES = {
   'medical-writer-hours': 'medicalWriterHours.title',
   'kpi-performance': 'navigation.kpiPerformance',
   'external-missions': 'navigation.externalMissions',
+  'my-missions': 'navigation.externalMissions',
   'employee-tasks': 'navigation.employeeTasks',
   'resignations': 'navigation.resign',
   'overtime': 'navigation.overTime',

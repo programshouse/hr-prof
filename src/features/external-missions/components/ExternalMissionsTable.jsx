@@ -71,17 +71,18 @@ function ActionGroup({ onView, onEdit, onDelete, t }) {
         <Eye className="h-4 w-4" />
       </button>
 
-      <div className="h-9 w-px bg-slate-200" />
-
-      <button onClick={onEdit} className={baseBtn} title={t('edit')}>
-        <Pencil className="h-4 w-4" />
-      </button>
-
-      <div className="h-9 w-px bg-slate-200" />
-
-      <button onClick={onDelete} className={`${baseBtn} hover:text-red-600`} title={t('delete')}>
-        <Trash2 className="h-4 w-4" />
-      </button>
+      {onEdit && <>
+        <div className="h-9 w-px bg-slate-200" />
+        <button onClick={onEdit} className={baseBtn} title={t('edit')}>
+          <Pencil className="h-4 w-4" />
+        </button>
+      </>}
+      {onDelete && <>
+        <div className="h-9 w-px bg-slate-200" />
+        <button onClick={onDelete} className={`${baseBtn} hover:text-red-600`} title={t('delete')}>
+          <Trash2 className="h-4 w-4" />
+        </button>
+      </>}
     </div>
   );
 }
@@ -99,6 +100,7 @@ export default function ExternalMissionsTable({
   onView,
   onEdit,
   onDelete,
+  portal = false,
 }) {
   const { t, i18n } = useTranslation();
 
@@ -127,14 +129,21 @@ export default function ExternalMissionsTable({
             <TableHead>{t('externalMissions.table.headers.destination')}</TableHead>
             <TableHead>{t('externalMissions.table.headers.startDate')}</TableHead>
             <TableHead>{t('externalMissions.table.headers.endDate')}</TableHead>
-            <TableHead>{t('externalMissions.table.headers.estimatedCost')}</TableHead>
+            {!portal && <TableHead>{t('externalMissions.table.headers.estimatedCost')}</TableHead>}
             <TableHead>{t('externalMissions.table.headers.status')}</TableHead>
             <TableHead>{t('externalMissions.table.headers.action')}</TableHead>
           </TableRow>
         </TableHeader>
 
         <TableBody>
-          {missions.map((mission) => {
+          {isLoading ? (
+            <TableRow><TableCell colSpan={portal ? 7 : 8} className="py-8 text-center text-muted-foreground">{t('externalMissions.portal.loading')}</TableCell></TableRow>
+          ) : error ? (
+            <TableRow><TableCell colSpan={portal ? 7 : 8} className="py-8 text-center text-red-600">{String(error)}</TableCell></TableRow>
+          ) : missions.length === 0 ? (
+            <TableRow><TableCell colSpan={portal ? 7 : 8} className="py-8 text-center text-muted-foreground">{t('externalMissions.portal.empty')}</TableCell></TableRow>
+          ) : null}
+          {!isLoading && !error && missions.map((mission) => {
             const employees = getMissionEmployees(mission);
 
             return (
@@ -179,7 +188,7 @@ export default function ExternalMissionsTable({
                 <TableCell>{mission.destination || '--'}</TableCell>
                 <TableCell>{formatDate(mission.start_date)}</TableCell>
                 <TableCell>{formatDate(mission.end_date)}</TableCell>
-                <TableCell>{formatCost(mission)}</TableCell>
+                {!portal && <TableCell>{formatCost(mission)}</TableCell>}
 
                 <TableCell>
                   <StatusPill status={mission.status} t={t} />
@@ -188,8 +197,8 @@ export default function ExternalMissionsTable({
                 <TableCell>
                   <ActionGroup
                     onView={() => onView?.(mission)}
-                    onEdit={() => onEdit?.(mission)}
-                    onDelete={() => onDelete?.(mission)}
+                    onEdit={!portal && onEdit ? () => onEdit(mission) : undefined}
+                    onDelete={!portal && onDelete ? () => onDelete(mission) : undefined}
                     t={t}
                   />
                 </TableCell>

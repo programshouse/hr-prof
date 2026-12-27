@@ -396,6 +396,34 @@
     }
   },
   "structure": {
+    "research": {
+      "roles": {
+        "ceo": "الرئيس التنفيذي",
+        "manager": "مدير",
+        "team_leader": "تيم ليدر",
+        "supervisor": "سوبر فايزر",
+        "employee": "موظف"
+      },
+      "sections": {
+        "medical_writing": "القسم الفني",
+        "technical_administrative": "القسم الإداري"
+      },
+      "emptySection": "لا يوجد موظفون في هذا القسم."
+    },
+   
+
+"directEmployees": "الموظفون التابعون مباشرة",
+"externalDepartment": "قسم آخر",
+"hierarchy": "الهيكل التنظيمي",
+"hierarchyDescription": "يمكنك فتح وإغلاق الفروع لاستعراض الهيكل التنظيمي.",
+"expand": "توسيع",
+"collapse": "طي",
+"zoomIn": "تكبير",
+"zoomOut": "تصغير",
+"resetZoom": "إعادة ضبط الحجم",
+    "allDepartments": "جميع الأقسام",
+"filterByDepartment": "تصفية حسب القسم",
+"emptyDepartment": "لا يوجد موظفون في هذا القسم.",
     "title": "الهيكل التنظيمي",
     "description": "عرض المديرين وفرقهم في الشركة.",
     "loading": "جاري تحميل الهيكل التنظيمي...",
@@ -1007,7 +1035,12 @@
       "leaveRenewalPolicy": "حسب السياسة",
       "leaveRenewalCalendarYear": "السنة الميلادية",
       "clearSupervisors": "إزالة المشرفين",
-      "permissionToAddTasks": "مشرف",
+      "permissionToAddTasks": "مسؤول المهام",
+      "structureTeamLeader": "تيم ليدر",
+      "structureSupervisor": "سوبر فايزر",
+      "selectStructureTeamLeaders": "اختر قادة الفريق...",
+      "selectStructureSupervisors": "اختر المشرفين...",
+      "clearTaskManagers": "إزالة مسؤولي المهام",
       "selectEmployee": "اختر الموظف",
       "selectEmployees": "اختر الموظفين...",
       "searchEmployees": "ابحث عن الموظفين...",
@@ -1529,7 +1562,11 @@
           "selectWalletType": "اختر نوع المحفظة...",
           "searchWalletType": "ابحث عن نوع المحفظة...",
           "noWalletTypeFound": "لم يتم العثور على نوع محفظة",
-          "noSalaryHistory": "لا توجد سجلات راتب متاحة"
+          "viewDetails": "عرض",
+        "detailsLoadError": "تعذر تحميل تفاصيل الراتب. برجاء إعادة المحاولة.",
+        "absentWithRequest": "غياب بطلب",
+        "leaveCashouts": "مقابل الإجازات النقدي",
+        "noSalaryHistory": "لا توجد سجلات راتب متاحة"
         },
         "attendance": {
           "title": "الحضور",
@@ -4718,6 +4755,18 @@
     "addDaysOff": "إضافة يوم إجازة"
   },
   "externalMissions": {
+    "portal": {
+      "loading": "جاري تحميل المأموريات...",
+      "empty": "لا توجد مأموريات.",
+      "requestNote": "تبدأ المأمورية بحالة قادمة، وتعديل الحالة والتكلفة من صلاحيات الموارد البشرية فقط.",
+      "details": "تفاصيل المأمورية",
+      "scope": "نطاق المأموريات",
+      "myMissions": "مأمورياتي",
+      "teamMissions": "مأموريات الفريق",
+      "allStatuses": "كل الحالات",
+      "retry": "إعادة المحاولة",
+      "teamError": "تعذر تحميل أعضاء الفريق."
+    },
     "addMission": "إضافة مأمورية",
     "stats": {
       "ongoingMissions": "المأموريات الجارية",

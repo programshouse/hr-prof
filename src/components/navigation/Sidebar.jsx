@@ -1697,6 +1697,16 @@ export function Sidebar() {
               )}
 
               <SidebarLink
+                to="/my-missions"
+                icon={MapPinned}
+                label={t('navigation.externalMissions')}
+                isActive={isPathActive(location.pathname, '/my-missions')}
+                sidebarCollapsed={sidebarCollapsed}
+                isMobile={isMobile}
+                isRTL={isRTL}
+              />
+
+              <SidebarLink
                 to="/employee-tasks"
                 icon={ClipboardCheck}
                 label={t('navigation.employeeTasksList', 'My Tasks')}

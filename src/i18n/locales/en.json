@@ -389,6 +389,35 @@
     }
   },
   "structure": {
+    "research": {
+      "roles": {
+        "ceo": "CEO",
+        "manager": "Manager",
+        "team_leader": "Team Leader",
+        "supervisor": "Supervisor",
+        "employee": "Employee"
+      },
+      "sections": {
+        "medical_writing": "Technical (Medical Writing)",
+        "technical_administrative": "Administrative"
+      },
+      "emptySection": "No employees in this section."
+    },
+    "directEmployees": "Direct Employees",
+
+    
+
+"externalDepartment": "External Department",
+"hierarchy": "Organization Hierarchy",
+"hierarchyDescription": "Expand or collapse branches to explore the organization.",
+"expand": "Expand",
+"collapse": "Collapse",
+"zoomIn": "Zoom In",
+"zoomOut": "Zoom Out",
+"resetZoom": "Reset Zoom",
+    "allDepartments": "All Departments",
+"filterByDepartment": "Filter by Department",
+"emptyDepartment": "No employees found in this department.",
     "title": "Organization Structure",
     "description": "View managers and their teams across the company.",
     "loading": "Loading organization structure...",
@@ -992,7 +1021,12 @@
       "leaveRenewalPolicy": "Policy",
       "leaveRenewalCalendarYear": "Calendar Year",
       "clearSupervisors": "Clear Supervisors",
-      "permissionToAddTasks": "Supervisor",
+      "permissionToAddTasks": "Task Manager",
+      "structureTeamLeader": "Team Leader",
+      "structureSupervisor": "Supervisor",
+      "selectStructureTeamLeaders": "Select team leaders...",
+      "selectStructureSupervisors": "Select supervisors...",
+      "clearTaskManagers": "Clear Task Managers",
       "selectEmployee": "Select Employee",
       "selectEmployees": "Select employees...",
       "searchEmployees": "Search employees...",
@@ -1550,7 +1584,11 @@
           "totalKpi": "Total KPI",
           "kpi": "KPI",
           "commission": "Commission",
-          "noSalaryHistory": "No salary history available",
+          "viewDetails": "View",
+        "detailsLoadError": "Could not load salary details. Please try again.",
+        "absentWithRequest": "Absent With Request",
+        "leaveCashouts": "Leave Cashouts",
+        "noSalaryHistory": "No salary history available",
           "selectSalaryType": "Select salary type...",
           "searchSalaryType": "Search salary type...",
           "noSalaryTypeFound": "No salary type found",
@@ -4428,6 +4466,18 @@
     }
   },
   "externalMissions": {
+    "portal": {
+      "loading": "Loading missions...",
+      "empty": "No missions found.",
+      "requestNote": "New missions start as Upcoming. Only HR can change the status or set the estimated cost.",
+      "details": "Mission details",
+      "scope": "Mission scope",
+      "myMissions": "My Missions",
+      "teamMissions": "Team Missions",
+      "allStatuses": "All Statuses",
+      "retry": "Retry",
+      "teamError": "Unable to load team members."
+    },
     "addMission": "Add Mission",
     "stats": {
       "ongoingMissions": "Ongoing Missions",

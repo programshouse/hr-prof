@@ -1,6 +1,7 @@
 import { normalizeContractAllowances } from '@/features/employees/utils/contractAllowances';
 
 import { normalizeTrack } from '@/features/employees/utils/employeeTracks';
+import { normalizeStructureIds } from '@/features/employees/utils/structureAssignments';
 
 function toNumberOrNull(value) {
   if (value === '' || value === null || value === undefined) return null;
@@ -224,6 +225,8 @@ export default function buildHireApplicantPayload(values = {}) {
       department_id: toNumberOrNull(employeeValues.department_id),
       manager_id: toNumberOrNull(employeeValues.manager_id),
       task_manager: normalizeIdArray(employeeValues.task_manager),
+      structure_team_leader_ids: normalizeStructureIds(employeeValues.structure_team_leader_ids),
+      structure_supervisor_ids: normalizeStructureIds(employeeValues.structure_supervisor_ids),
 
       ...(branchId !== undefined ? { branch_id: branchId } : {}),
 

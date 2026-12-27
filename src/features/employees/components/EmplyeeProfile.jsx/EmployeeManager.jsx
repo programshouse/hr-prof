@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   FileText,
+  CalendarDays,
   CreditCard,
   Home,
   Clock,
@@ -32,6 +33,7 @@ import EmployeeTable from '@/features/employees/components/EmployeeTable';
 import ManagerTeamKpiSection from '@/features/kpi/components/ManagerTeamKpiSection';
 import AddInterviewModal from '@/features/interviews/components/AddInterviewModal';
 import EditRequestDialog from './EditRequestDialog';
+import ManagerTeamRequests from './ManagerTeamRequests';
 import DeleteConfirmDialog from './DeleteConfirmDialog';
 import PenaltyModal from '@/features/penalties/components/PenaltyModal';
 import DeletePenaltyModal from '@/features/penalties/components/DeletePenaltyModal';
@@ -274,7 +276,7 @@ function EmployeeCell({ item }) {
   );
 }
 
-function RequestsTable({ rows = [], columns = [], isLoading = false, emptyText, onEdit, onDelete, t }) {
+function RequestsTable({ rows = [], columns = [], isLoading = false, emptyText, onEdit, onDelete, canEdit, canDelete, t }) {
   if (isLoading) {
     return (
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -321,7 +323,8 @@ function RequestsTable({ rows = [], columns = [], isLoading = false, emptyText, 
                     <button
                       type="button"
                       onClick={() => onEdit?.(item)}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 text-slate-500 transition hover:bg-slate-50 hover:text-primary"
+                      disabled={!onEdit || (canEdit && !canEdit(item))}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 text-slate-500 transition hover:bg-slate-50 hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
                       title="Edit"
                     >
                       <Edit className="h-4 w-4" />
@@ -330,7 +333,8 @@ function RequestsTable({ rows = [], columns = [], isLoading = false, emptyText, 
                     <button
                       type="button"
                       onClick={() => onDelete?.(item)}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 text-slate-500 transition hover:bg-red-50 hover:text-red-600"
+                      disabled={!onDelete || (canDelete && !canDelete(item))}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 text-slate-500 transition hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-40"
                       title="Delete"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -359,8 +363,12 @@ function TeamRequestsSection({
   onPageChange,
   search,
   defaultTab = 'leaves',
+  portalManager = false,
+  teamMembers = [],
+  teamLoading = false,
+  dateFilters,
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [activeRequestTab, setActiveRequestTab] = useState(defaultTab);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState(null);
@@ -370,6 +378,7 @@ function TeamRequestsSection({
 
   const requestTabs = [
     { id: 'leaves', label: t('employees.profile.manager.requestTabs.leaves'), icon: FileText },
+    ...(portalManager ? [{ id: 'days-off', label: i18n.language?.startsWith('ar') ? 'الإجازات' : 'Holidays', icon: CalendarDays }] : []),
     { id: 'loans', label: t('employees.profile.manager.requestTabs.loans'), icon: CreditCard },
     { id: 'remotely', label: t('employees.profile.manager.requestTabs.remotely'), icon: Home },
     { id: 'overtimes', label: t('employees.profile.manager.requestTabs.overtimes'), icon: Clock },
@@ -377,9 +386,12 @@ function TeamRequestsSection({
     { id: 'resignations', label: t('employees.profile.manager.requestTabs.resignations'), icon: LogOut },
   ];
 
+  const isManagedRequest = portalManager && ['leaves', 'days-off'].includes(activeRequestTab);
+
   const moduleMapping = useMemo(
     () => ({
       leaves: 'leave',
+      'days-off': 'holiday',
       loans: 'loan',
       remotely: 'remotely',
       overtimes: 'overtime',
@@ -690,8 +702,11 @@ function TeamRequestsSection({
 
     switch (activeRequestTab) {
       case 'leaves':
+      case 'days-off':
         return {
-          title: t('requests.table.titles.leaveRequests'),
+          title: activeRequestTab === 'days-off'
+            ? t('requests.tabs.daysOff', { defaultValue: i18n.language?.startsWith('ar') ? 'الإجازات' : 'Holidays' })
+            : t('requests.table.titles.leaveRequests'),
           rows: filteredData,
           columns: [
             employeeIdColumn,
@@ -817,13 +832,53 @@ function TeamRequestsSection({
                 key={tab.id}
                 tab={tab}
                 isActive={activeRequestTab === tab.id}
-                onClick={setActiveRequestTab}
+                onClick={(id) => {
+                  setActiveRequestTab(id);
+                  onPageChange(1);
+                }}
               />
             ))}
           </div>
         </div>
       )}
 
+      {isManagedRequest ? (
+        <ManagerTeamRequests
+          key={`${employeeId}:${activeRequestTab}:${dateFilters?.from || ''}:${dateFilters?.to || ''}:${search || ''}`}
+          managerId={employeeId}
+          type={activeRequestTab}
+          teamMembers={teamMembers}
+          teamLoading={teamLoading}
+          dateFilters={dateFilters}
+          search={search}
+          legacyRows={filteredRows}
+          legacyLoading={isTeamRecordsLoading}
+          renderTable={({ rows, loading: tableLoading, managerStatusColumn, onEdit, canEdit, onDelete, canDelete }) => {
+            // Preserve the original table (employee code, avatar, date, HR
+            // status and actions). Only insert the manager status when the team
+            // API actually supplies that field.
+            const columns = managerStatusColumn
+              ? [
+                  ...currentConfig.columns.slice(0, -1),
+                  managerStatusColumn,
+                  ...currentConfig.columns.slice(-1),
+                ]
+              : currentConfig.columns;
+            return (
+              <RequestsTable
+                rows={rows}
+                columns={columns}
+                isLoading={tableLoading}
+                onEdit={onEdit}
+                canEdit={canEdit}
+                onDelete={onDelete}
+                canDelete={canDelete}
+                t={t}
+              />
+            );
+          }}
+        />
+      ) : <>
       <RequestsTable
         rows={paginatedRows}
         columns={currentConfig.columns}
@@ -907,6 +962,7 @@ function TeamRequestsSection({
       {totalPages > 1 && (
         <Pagination currentPage={page} totalPages={totalPages} onPageChange={onPageChange} />
       )}
+      </>}
     </div>
   );
 }
@@ -1316,6 +1372,10 @@ export default function EmployeeManager({ employeeId, isLoading, dateFilters }) 
           pageSize={requestsPageSize}
           onPageChange={handleRequestsPageChange}
           search={requestsSearch}
+          portalManager={isEmployeePortalManager}
+          teamMembers={allTeamMembers}
+          teamLoading={loading}
+          dateFilters={dateFilters}
         />
       )}
 

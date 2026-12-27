@@ -51,7 +51,7 @@ function getEmployeeCode(emp) {
   );
 }
 
-function EmployeeMultiSelect({
+export function EmployeeMultiSelect({
   employees = [],
   value = [],
   onChange,
@@ -280,7 +280,7 @@ export default function AddEditMissionModal({
     purpose: mission?.purpose || '',
     startDate: mission?.start_date || mission?.startDate || '',
     endDate: mission?.end_date || mission?.endDate || '',
-    estimatedCost: mission?.estimated_cost || mission?.estimatedCost || '',
+    estimatedCost: mission?.estimated_cost ?? mission?.estimatedCost ?? '',
     status: mission?.status || 'upcoming',
     company: mission?.company || '',
     employee_ids: getInitialEmployeeIds(),
@@ -294,7 +294,7 @@ export default function AddEditMissionModal({
       purpose: mission?.purpose || '',
       startDate: mission?.start_date || mission?.startDate || '',
       endDate: mission?.end_date || mission?.endDate || '',
-      estimatedCost: mission?.estimated_cost || mission?.estimatedCost || '',
+      estimatedCost: mission?.estimated_cost ?? mission?.estimatedCost ?? '',
       status: mission?.status || 'upcoming',
       company: mission?.company || '',
       employee_ids: getInitialEmployeeIds(),

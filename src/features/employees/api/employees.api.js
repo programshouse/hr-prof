@@ -178,7 +178,7 @@ getProfileCards: async (employeeId, filters = {}) => {
 
   getHolidays: async (employeeId) => {
     if (isEmployeePortalLogin()) {
-      const response = await axiosClient.get('/holidays', {
+      const response = await axiosClient.get('/portal/holidays', {
         params: { employee_id: employeeId, limit: 10000 },
       });
       return response.data;
@@ -286,7 +286,7 @@ getEmployeeTotalHolidays: async (employeeId) => {
     return response.data;
   },
 
-  // Employee portal request lists use the normal collection GET endpoints,
+  // Employee portal request lists use authenticated collection GET endpoints,
   // scoped to the authenticated employee. HR keeps the existing profile routes.
   getEmployeeLeaves: async (employeeId) => {
     if (isEmployeePortalLogin()) {
@@ -391,13 +391,15 @@ getEmployeeTotalHolidays: async (employeeId) => {
   // React Query mutationFn receives ONE object only
   // =========================
   updateLeaveRequest: async ({ id, data }) => {
-    const response = await axiosClient.patch(`/leaves/${id}`, data);
+    const endpoint = isEmployeePortalLogin() ? '/portal/leaves' : '/leaves';
+    const response = await axiosClient.patch(`${endpoint}/${id}`, data);
     console.log('Update leave request API response:', response.data);
     return response.data;
   },
 
   deleteLeaveRequest: async (id) => {
-    const response = await axiosClient.delete(`/leaves/${id}`);
+    const endpoint = isEmployeePortalLogin() ? '/portal/leaves' : '/leaves';
+    const response = await axiosClient.delete(`${endpoint}/${id}`);
     console.log('Delete leave request API response:', response.data);
     return response.data;
   },

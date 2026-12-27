@@ -1,6 +1,7 @@
 // src/features/employees/utils/mapApplicantToEmployeeForm.js
 
 import { normalizeTrack } from './employeeTracks';
+import { normalizeStructureIds } from './structureAssignments';
 
 function normalizeBool(value) {
   return value === true || value === 1 || value === '1' || value === 'true';
@@ -164,6 +165,8 @@ export default function mapApplicantToEmployeeForm(applicant = {}) {
       code: safeString(applicant?.employee?.code),
       department_id: toNumberOrEmpty(applicant?.employee?.department_id),
       task_manager: normalizeIdArray(applicant?.employee?.task_manager),
+      structure_team_leader_ids: normalizeStructureIds(applicant?.employee?.structure_team_leader_ids),
+      structure_supervisor_ids: normalizeStructureIds(applicant?.employee?.structure_supervisor_ids),
       leave_renewal_type: applicant?.employee?.leave_renewal_type === 'calendar_year' ? 'calendar_year' : 'policy',
       manager_id: toNumberOrEmpty(applicant?.employee?.manager_id),
       branch_id: toNumberOrEmpty(applicant?.employee?.branch_id),

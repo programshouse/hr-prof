@@ -258,6 +258,8 @@ const employeeInnerSchema = z
 
     branch_id: z.array(z.coerce.number()).optional().default([]),
     task_manager: z.array(z.coerce.number().int().positive()).optional().default([]),
+    structure_team_leader_ids: z.array(z.number().int().positive()).nullable().optional(),
+    structure_supervisor_ids: z.array(z.number().int().positive()).nullable().optional(),
     leave_renewal_type: z.enum(['policy', 'calendar_year']).default('policy'),
 
     manager_id: optionalNumber,

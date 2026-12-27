@@ -82,7 +82,7 @@ export function EmployeeAreaGuard() {
     return <Outlet />;
   }
 
-  if (pathname === '/employee-tasks') {
+  if (pathname === '/employee-tasks' || pathname === '/my-missions') {
     return <Outlet />;
   }
 

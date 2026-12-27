@@ -1,8 +1,15 @@
 import axiosClient from '@/services/http/axiosClient';
+import { useAuthStore } from '@/services/auth/auth.store';
+
+// Resolve at request time: employee login uses portal routes, HR retains its own routes.
+const holidayEndpoint = () =>
+  useAuthStore.getState()?.authSource === 'employee-login'
+    ? '/portal/holidays'
+    : '/holidays';
 
 export const holidaysApi = {
   getHolidays: async (params) => {
-    const response = await axiosClient.get('/holidays', { params });
+    const response = await axiosClient.get(holidayEndpoint(), { params });
     return response.data;
   },
 
@@ -17,7 +24,7 @@ export const holidaysApi = {
   },
 
   createHoliday: async (formData) => {
-    const response = await axiosClient.post('/holidays', formData, {
+    const response = await axiosClient.post(holidayEndpoint(), formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
 
@@ -25,7 +32,7 @@ export const holidaysApi = {
   },
 
   updateHoliday: async ({ id, values }) => {
-    const response = await axiosClient.post(`/holidays/${id}`, values, {
+    const response = await axiosClient.post(`${holidayEndpoint()}/${id}`, values, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
 
@@ -33,7 +40,7 @@ export const holidaysApi = {
   },
 
   deleteHoliday: async (id) => {
-    const response = await axiosClient.delete(`/holidays/${id}`);
+    const response = await axiosClient.delete(`${holidayEndpoint()}/${id}`);
     return response.data;
   },
 
